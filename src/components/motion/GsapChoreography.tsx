@@ -180,6 +180,18 @@ export function GsapChoreography({ children }: { children?: React.ReactNode }) {
           },
         });
       });
+
+      // Top drafting caliper progress bar
+      gsap.to("[data-gsap-caliper]", {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: document.documentElement,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+        },
+      });
     });
 
     return () => {
@@ -222,6 +234,11 @@ export function GsapChoreography({ children }: { children?: React.ReactNode }) {
 
   return (
     <SmoothScrollContext.Provider value={{ scrollTo, stop, start, getLenis }}>
+      <div
+        data-gsap-caliper
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[var(--color-accent)] via-[var(--color-accent-on-mat)] to-[var(--color-accent-secondary)]"
+      />
       {children}
     </SmoothScrollContext.Provider>
   );

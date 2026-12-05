@@ -1,5 +1,6 @@
 import { SiteShell } from "@/components/layout/SiteShell";
 import { fetchGitHubContributions } from "@/lib/githubContributions";
+import { getAllBlogs } from "@/lib/blogs";
 import { siteConfig } from "@/data/portfolio";
 
 export default async function Home() {
@@ -11,5 +12,7 @@ export default async function Home() {
     initialContributions = undefined;
   }
 
-  return <SiteShell initialContributions={initialContributions} />;
+  const blogs = getAllBlogs();
+
+  return <SiteShell initialContributions={initialContributions} blogs={blogs} />;
 }

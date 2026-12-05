@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
 export type WorkbenchTheme = "blueprint" | "forest" | "obsidian";
 
 const THEMES: { id: WorkbenchTheme; label: string; swatch: string }[] = [
+  { id: "obsidian", label: "Obsidian", swatch: "oklch(22% 0.03 285)" },
   { id: "blueprint", label: "Blueprint", swatch: "oklch(28% 0.06 242)" },
   { id: "forest", label: "Forest Mat", swatch: "oklch(38% 0.08 158)" },
-  { id: "obsidian", label: "Obsidian", swatch: "oklch(22% 0.03 285)" },
 ];
 
-const STORAGE_KEY = "portfolio-workbench-theme";
+const STORAGE_KEY = "portfolio-workbench-theme-v2";
 const THEME_EVENT = "workbench-theme-change";
 
 function isWorkbenchTheme(value: string | null): value is WorkbenchTheme {
@@ -20,12 +20,12 @@ function isWorkbenchTheme(value: string | null): value is WorkbenchTheme {
 }
 
 function getStoredTheme(): WorkbenchTheme {
-  if (typeof window === "undefined") return "blueprint";
+  if (typeof window === "undefined") return "obsidian";
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return isWorkbenchTheme(saved) ? saved : "blueprint";
+    return isWorkbenchTheme(saved) ? saved : "obsidian";
   } catch {
-    return "blueprint";
+    return "obsidian";
   }
 }
 
@@ -52,7 +52,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
   const theme = useSyncExternalStore<WorkbenchTheme>(
     subscribeTheme,
     getStoredTheme,
-    () => "blueprint",
+    () => "obsidian",
   );
 
   useEffect(() => {

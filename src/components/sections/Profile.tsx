@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Download, Terminal } from "lucide-react";
+import { Download, Play, Terminal, Timer } from "lucide-react";
 import {
   githubGraphConfig,
   heroStats,
@@ -205,12 +205,51 @@ function HeroStatsStrip() {
   );
 }
 
+function HeroTourBanner({ onStartTour }: { onStartTour?: () => void }) {
+  if (!onStartTour) return null;
+
+  return (
+    <div
+      data-gsap-hero="stats"
+      className="flex flex-col justify-between gap-3 rounded-[var(--radius-lg)] border-2 border-[var(--color-accent-on-mat)]/65 bg-gradient-to-r from-[var(--color-mat-deep)]/95 via-[var(--color-mat)]/90 to-[var(--color-mat-deep)]/95 p-3.5 text-[var(--color-on-mat)] shadow-[4px_6px_0_var(--color-shadow)] sm:flex-row sm:items-center"
+    >
+      <div className="flex items-start gap-2.5 sm:items-center">
+        <LottieBadge kind="rocket-orbit" size={32} label="Guided journey animation" />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+              <Timer size={10} aria-hidden="true" />
+              Short on time?
+            </span>
+            <p className="text-xs font-semibold text-[var(--color-heading-on-mat)] sm:text-sm">
+              Hiring Manager &amp; Recruiter Express Tour
+            </p>
+          </div>
+          <p className="mt-0.5 text-[11px] leading-snug text-[var(--color-on-mat)]/80 sm:text-xs">
+            Sit back—auto-scrolls through my awards, Zysk AI internship, AgentScope OSS PR, and all 16 builds on the rope.
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={onStartTour}
+        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border-2 border-[var(--color-sticker-outline)] bg-[var(--color-accent)] px-4 py-2 text-xs font-semibold text-white shadow-[2px_3px_0_var(--color-shadow)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+      >
+        <Play size={12} fill="currentColor" aria-hidden="true" />
+        <span>Watch My Journey</span>
+      </button>
+    </div>
+  );
+}
+
 type ProfileSectionProps = {
   initialContributions?: ContributionDay[];
   onOpenTerminal?: () => void;
+  onStartTour?: () => void;
 };
 
-export function ProfileSection({ initialContributions, onOpenTerminal }: ProfileSectionProps) {
+export function ProfileSection({ initialContributions, onOpenTerminal, onStartTour }: ProfileSectionProps) {
   return (
     <section id="profile" aria-labelledby="profile-heading">
       <LinkPreviewImagePreloader />
@@ -218,7 +257,7 @@ export function ProfileSection({ initialContributions, onOpenTerminal }: Profile
         <div className="flex items-start gap-3 lg:contents">
           <div
             data-gsap-hero="polaroid"
-            className="flex w-fit shrink-0 flex-col items-start lg:col-start-1 lg:row-start-1 lg:row-span-4 lg:z-[35]"
+            className="flex w-fit shrink-0 flex-col items-start lg:col-start-1 lg:row-start-1 lg:row-span-5 lg:z-[35]"
           >
             <Polaroid
               rotation={-4}
@@ -282,10 +321,14 @@ export function ProfileSection({ initialContributions, onOpenTerminal }: Profile
         </div>
 
         <div className="lg:col-start-2 lg:row-start-3">
+          <HeroTourBanner onStartTour={onStartTour} />
+        </div>
+
+        <div className="lg:col-start-2 lg:row-start-4">
           <HeroStatsStrip />
         </div>
 
-        <div data-gsap-hero="graph" className="lg:col-start-2 lg:row-start-4">
+        <div data-gsap-hero="graph" className="lg:col-start-2 lg:row-start-5">
           <TapedCard
             rotation={-0.4}
             className="w-full max-lg:!rotate-0 lg:w-fit lg:max-w-full [&>div]:p-3"
