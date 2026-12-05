@@ -1,9 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import { Download, Terminal } from "lucide-react";
 import {
   githubGraphConfig,
+  heroStats,
   introBullets,
+  resumeLink,
   siteConfig,
   socialMedia,
   type IntroSegment,
@@ -14,6 +17,7 @@ import { LinkPreview, LinkPreviewImagePreloader } from "@/components/ui/LinkPrev
 import { GitHubGraph } from "@/components/sections/GitHubGraph";
 import { Polaroid, Stamp, StickyNote, TapedCard } from "@/components/decor/Decor";
 import { SoundToggle } from "@/components/sound/SoundToggle";
+import { LottieBadge } from "@/components/ui/LottieBadge";
 import type { ContributionDay } from "@/lib/githubContributions";
 
 function renderSegment(segment: IntroSegment, key: number) {
@@ -49,13 +53,13 @@ function SocialStamps() {
     "flex h-4 w-4 items-center justify-center transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] sm:h-6 sm:w-6";
 
   return (
-    <div className="flex items-center gap-0.5 sm:gap-1">
-      {socialMedia.map((social) => {
+    <div className="flex flex-wrap items-center gap-1">
+      {socialMedia.map((social, idx) => {
         const Icon = socialIconMap[social.platform];
         return (
           <Stamp
             key={social.id}
-            rotation={social.platform === "github" ? 3 : -3}
+            rotation={idx % 2 === 0 ? -3 : 3}
             className="!border !px-1 !py-0.5 sm:!border-2 sm:!px-1.5 sm:!py-1"
           >
             {isHttpUrl(social.link) ? (
@@ -91,6 +95,7 @@ function MobileTagline() {
   if (breakIndex === -1) {
     return (
       <span className="inline-flex flex-wrap items-center gap-x-1.5">
+        <LottieBadge kind="ai-pulse" size={20} />
         {siteConfig.tagline}
         <SoundToggle />
       </span>
@@ -99,7 +104,10 @@ function MobileTagline() {
 
   return (
     <>
-      {siteConfig.tagline.slice(0, breakIndex)}
+      <span className="inline-flex items-center gap-1.5">
+        <LottieBadge kind="ai-pulse" size={20} />
+        {siteConfig.tagline.slice(0, breakIndex)}
+      </span>
       <br />
       <span className="inline-flex items-center gap-x-1.5">
         {siteConfig.tagline.slice(breakIndex + 3)}
@@ -109,22 +117,54 @@ function MobileTagline() {
   );
 }
 
-function ProfileHeader() {
+function ProfileHeader({ onOpenTerminal }: { onOpenTerminal?: () => void }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 lg:items-start lg:gap-x-3">
-      <h1
-        id="profile-heading"
-        className="col-start-1 row-start-1 min-w-0 text-xl font-semibold leading-none tracking-tight text-shadow-on-mat text-[var(--color-heading-on-mat)] sm:text-2xl lg:text-3xl"
-      >
-        {siteConfig.name}
-      </h1>
+    <div
+      data-gsap-hero="header"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 lg:items-start lg:gap-x-3"
+    >
+      <div className="col-start-1 row-start-1 min-w-0">
+        <h1
+          id="profile-heading"
+          className="text-xl font-semibold leading-none tracking-tight text-shadow-on-mat text-[var(--color-heading-on-mat)] sm:text-2xl lg:text-3xl"
+        >
+          {siteConfig.name}
+        </h1>
+      </div>
+
       <div className="col-start-2 row-start-1 self-center lg:self-start">
         <SocialStamps />
       </div>
-      <p className="col-start-1 row-start-2 mt-1.5 hidden items-center gap-x-1.5 font-hand leading-snug text-[var(--color-accent-on-mat)] lg:flex lg:text-lg">
-        <span>{siteConfig.tagline}</span>
-        <SoundToggle />
-      </p>
+
+      <div className="col-span-2 row-start-2 mt-2 hidden flex-wrap items-center justify-between gap-2 lg:flex">
+        <div className="flex items-center gap-x-1.5 font-hand leading-snug text-[var(--color-accent-on-mat)] lg:text-lg">
+          <LottieBadge kind="ai-pulse" size={22} />
+          <span>{siteConfig.tagline}</span>
+          <SoundToggle />
+        </div>
+
+        <div className="flex items-center gap-2">
+          <a
+            href={resumeLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--color-sticker-outline)] bg-[var(--color-accent)] px-3 py-1 text-xs font-semibold text-white shadow-[2px_3px_0_var(--color-shadow)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)]"
+          >
+            <Download size={12} aria-hidden="true" />
+            Resume PDF
+          </a>
+          {onOpenTerminal && (
+            <button
+              type="button"
+              onClick={onOpenTerminal}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--color-on-mat)]/35 bg-[var(--color-mat-deep)]/80 px-3 py-1 font-mono text-xs font-medium text-[var(--color-on-mat)] shadow-[2px_3px_0_var(--color-shadow)] transition-transform hover:-translate-y-0.5 hover:border-[var(--color-accent-secondary)]"
+            >
+              <Terminal size={12} className="text-[var(--color-accent-secondary)]" aria-hidden="true" />
+              zsh ~
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -134,7 +174,7 @@ function IntroList() {
     <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
       {introBullets.map((bullet) => (
         <li key={bullet.id} className="flex gap-2">
-          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
+          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
           <span>{bullet.segments.map((segment, i) => renderSegment(segment, i))}</span>
         </li>
       ))}
@@ -142,21 +182,53 @@ function IntroList() {
   );
 }
 
+function HeroStatsStrip() {
+  return (
+    <div
+      data-gsap-hero="stats"
+      className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+    >
+      {heroStats.map((stat, idx) => (
+        <div
+          key={stat.id}
+          className="rounded-[var(--radius-md)] border-2 border-[var(--color-sticker-outline)] bg-[var(--color-paper)] px-3 py-2 shadow-[3px_4px_0_var(--color-shadow)] transition-transform hover:-translate-y-0.5"
+          style={{ transform: `rotate(${idx % 2 === 0 ? -0.6 : 0.6}deg)` }}
+        >
+          <p className="font-hand text-base font-bold leading-none text-[var(--color-accent)] sm:text-lg">
+            {stat.value}
+          </p>
+          <p className="mt-1 text-xs font-semibold text-[var(--color-ink)]">{stat.label}</p>
+          <p className="text-[10px] leading-tight text-[var(--color-ink-muted)]">{stat.detail}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 type ProfileSectionProps = {
   initialContributions?: ContributionDay[];
+  onOpenTerminal?: () => void;
 };
 
-export function ProfileSection({ initialContributions }: ProfileSectionProps) {
+export function ProfileSection({ initialContributions, onOpenTerminal }: ProfileSectionProps) {
   return (
-    <section id="profile" aria-labelledby="profile-heading" className="animate-fade-up">
+    <section id="profile" aria-labelledby="profile-heading">
       <LinkPreviewImagePreloader />
       <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(0,11rem)_1fr] lg:items-start lg:gap-6">
         <div className="flex items-start gap-3 lg:contents">
-          <div className="flex w-fit shrink-0 flex-col items-start lg:col-start-1 lg:row-start-1 lg:row-span-3 lg:z-[35]">
+          <div
+            data-gsap-hero="polaroid"
+            className="flex w-fit shrink-0 flex-col items-start lg:col-start-1 lg:row-start-1 lg:row-span-4 lg:z-[35]"
+          >
             <Polaroid
               rotation={-4}
               pinned
               className="w-fit shrink-0 !rotate-[-2deg] !p-1.5 !pb-5 sm:!p-2 sm:!pb-6 lg:!rotate-[-4deg] lg:!pb-8"
+              caption={
+                <span className="hidden font-hand text-xs text-[var(--color-ink-muted)] lg:block">
+                  Bengaluru · India
+                </span>
+              }
             >
               <Image
                 src="/assets/profile-pic.jpg"
@@ -171,32 +243,61 @@ export function ProfileSection({ initialContributions }: ProfileSectionProps) {
           </div>
 
           <div className="min-w-0 flex-1 lg:col-start-2 lg:row-start-1">
-            <ProfileHeader />
-            <p className="mt-3 block w-full font-hand text-base leading-snug text-[var(--color-accent-on-mat)] lg:hidden">
+            <ProfileHeader onOpenTerminal={onOpenTerminal} />
+            <div className="mt-2.5 block w-full font-hand text-base leading-snug text-[var(--color-accent-on-mat)] lg:hidden">
               <MobileTagline />
-            </p>
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-2 lg:hidden">
+              <a
+                href={resumeLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--color-sticker-outline)] bg-[var(--color-accent)] px-2.5 py-1 text-[11px] font-semibold text-white shadow-[2px_2px_0_var(--color-shadow)]"
+              >
+                <Download size={11} aria-hidden="true" />
+                Resume PDF
+              </a>
+              {onOpenTerminal && (
+                <button
+                  type="button"
+                  onClick={onOpenTerminal}
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--color-on-mat)]/35 bg-[var(--color-mat-deep)]/85 px-2.5 py-1 font-mono text-[11px] text-[var(--color-on-mat)]"
+                >
+                  <Terminal size={11} className="text-[var(--color-accent-secondary)]" aria-hidden="true" />
+                  Terminal
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
-        <StickyNote
-          rotation={1.2}
-          color="yellow"
-          className="mt-[2pt] w-full max-lg:!rotate-0 p-3 sm:p-4 lg:col-start-2 lg:row-start-2 lg:mt-0 lg:p-4"
-        >
-          <IntroList />
-        </StickyNote>
+        <div data-gsap-hero="note" className="lg:col-start-2 lg:row-start-2">
+          <StickyNote
+            rotation={1.1}
+            color="yellow"
+            className="mt-[2pt] w-full max-lg:!rotate-0 p-3 sm:p-4 lg:mt-0 lg:p-4"
+          >
+            <IntroList />
+          </StickyNote>
+        </div>
 
-        <TapedCard
-          rotation={-0.4}
-          className="w-full max-lg:!rotate-0 lg:col-start-2 lg:row-start-3 lg:w-fit lg:max-w-full [&>div]:p-3"
-        >
-          <GitHubGraph
-            username={siteConfig.githubUsername}
-            {...githubGraphConfig}
-            initialDays={initialContributions}
-            className="w-full min-w-0"
-          />
-        </TapedCard>
+        <div className="lg:col-start-2 lg:row-start-3">
+          <HeroStatsStrip />
+        </div>
+
+        <div data-gsap-hero="graph" className="lg:col-start-2 lg:row-start-4">
+          <TapedCard
+            rotation={-0.4}
+            className="w-full max-lg:!rotate-0 lg:w-fit lg:max-w-full [&>div]:p-3"
+          >
+            <GitHubGraph
+              username={siteConfig.githubUsername}
+              {...githubGraphConfig}
+              initialDays={initialContributions}
+              className="w-full min-w-0"
+            />
+          </TapedCard>
+        </div>
       </div>
     </section>
   );

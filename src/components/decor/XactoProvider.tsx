@@ -94,6 +94,7 @@ export function XactoScratchLayer() {
 export function XactoProvider({ children }: { children: ReactNode }) {
   const [strokes, setStrokes] = useState<ScratchStroke[]>([]);
   const strokeId = useRef(0);
+  const activeStrokeId = useRef<number | null>(null);
   const targetsRef = useRef(new Map<string, CutTarget>());
   const scheduledHeal = useRef(new Set<number>());
   const mountedRef = useRef(true);
@@ -110,10 +111,16 @@ export function XactoProvider({ children }: { children: ReactNode }) {
       x: point.x + window.scrollX,
       y: point.y + window.scrollY,
     };
+    const isNewStroke = activeStrokeId.current === null;
+    const newId = isNewStroke ? nextStrokeId(strokeId) : activeStrokeId.current!;
+    if (isNewStroke) {
+      activeStrokeId.current = newId;
+    }
+
     setStrokes((prev) => {
       const active = prev.find((stroke) => stroke.kind === "drawing");
       if (!active) {
-        return [...prev, { kind: "drawing", id: nextStrokeId(strokeId), points: [mapped] }];
+        return [...prev, { kind: "drawing", id: newId, points: [mapped] }];
       }
       const last = active.points[active.points.length - 1];
       if (last && Math.hypot(mapped.x - last.x, mapped.y - last.y) < MIN_SCRATCH_DIST_PX) {
@@ -128,6 +135,7 @@ export function XactoProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const endStroke = useCallback(() => {
+    activeStrokeId.current = null;
     setStrokes((prev) =>
       prev.map((stroke) =>
         stroke.kind === "drawing" ? { kind: "healing", id: stroke.id, points: stroke.points } : stroke,

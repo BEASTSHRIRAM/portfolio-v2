@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
-import { Inter, Indie_Flower } from "next/font/google";
+import localFont from "next/font/local";
 import { siteConfig } from "@/data/portfolio";
 import { getSiteUrl } from "@/lib/siteUrl";
 import "./globals.css";
 
-const inter = Inter({
+const inter = localFont({
+  src: [
+    { path: "../fonts/Inter-Regular.ttf", weight: "400", style: "normal" },
+    { path: "../fonts/Inter-SemiBold.ttf", weight: "600", style: "normal" },
+  ],
   variable: "--font-inter",
-  subsets: ["latin"],
   display: "swap",
 });
 
-const indieFlower = Indie_Flower({
-  variable: "--font-indie-flower",
+const indieFlower = localFont({
+  src: "../fonts/IndieFlower-Regular.ttf",
   weight: "400",
-  subsets: ["latin"],
+  variable: "--font-indie-flower",
   display: "swap",
 });
 
@@ -97,7 +100,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${indieFlower.variable} h-full scroll-smooth antialiased`}
+      data-theme="blueprint"
+      className={`${inter.variable} ${indieFlower.variable} h-full antialiased`}
     >
       <head>
         <script

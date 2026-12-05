@@ -196,6 +196,51 @@ function AngleGuides() {
   );
 }
 
+function CircuitTraces() {
+  return (
+    <g opacity="0.72">
+      {/* Top-right schematic circuit constellation */}
+      <polyline
+        points="1540,72 1656,72 1692,108 1836,108"
+        {...guideStroke(1.2)}
+      />
+      <polyline
+        points="1620,144 1716,144 1752,180 1872,180"
+        strokeDasharray="6 5"
+        {...guideStroke(1)}
+      />
+      <circle cx="1540" cy="72" r="4" fill={GUIDE} />
+      <circle cx="1692" cy="108" r="3" fill="none" stroke={GUIDE} strokeWidth="1.5" />
+      <circle cx="1836" cy="108" r="4" fill={GUIDE} />
+      <circle cx="1620" cy="144" r="3" fill={GUIDE} />
+      <circle cx="1872" cy="180" r="3.5" fill="none" stroke={GUIDE} strokeWidth="1.5" />
+
+      {/* Bottom-right AI logic node cluster */}
+      <polyline
+        points="1560,1040 1644,1040 1680,1004 1788,1004 1824,1040"
+        {...guideStroke(1.2)}
+      />
+      <circle cx="1560" cy="1040" r="3.5" fill={GUIDE} />
+      <circle cx="1680" cy="1004" r="4.5" fill="none" stroke={GUIDE} strokeWidth="1.5" />
+      <circle cx="1788" cy="1004" r="4.5" fill={GUIDE} />
+      <circle cx="1824" cy="1040" r="3.5" fill="none" stroke={GUIDE} strokeWidth="1.5" />
+
+      {/* Calibration crosshairs */}
+      {[
+        { x: 144, y: 144 },
+        { x: 1776, y: 576 },
+        { x: 144, y: 864 },
+      ].map(({ x, y }) => (
+        <g key={`cross-${x}-${y}`}>
+          <line x1={x - 10} y1={y} x2={x + 10} y2={y} {...guideStroke(1)} />
+          <line x1={x} y1={y - 10} x2={x} y2={y + 10} {...guideStroke(1)} />
+          <circle cx={x} cy={y} r="6" {...guideStroke(0.8)} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 function MatSvgOverlay() {
   return (
     <svg
@@ -215,6 +260,7 @@ function MatSvgOverlay() {
       />
       <RadiusGuides />
       <AngleGuides />
+      <CircuitTraces />
       <RulerTicks axis="top" />
       <RulerTicks axis="bottom" />
       <RulerTicks axis="left" />

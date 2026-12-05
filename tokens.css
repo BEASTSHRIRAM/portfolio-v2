@@ -1,64 +1,65 @@
-/* Hallmark · macrostructure: Workbench · tone: playful-crafted · theme: custom (Cutting Mat)
- * vibe: forest mat, pasted stickers, cursive accents
- * paper: oklch(35% 0.055 158) · accent: oklch(70% 0.17 35) warm-coral
- * display: Inter + Indie Flower · axes: dark / grotesk-sans / warm
- */
+/* Workbench · Blueprint Midnight / Multi-theme Cutting Mat Tokens */
 
-:root {
-  /* Colour — mat surface */
-  --color-mat: oklch(35% 0.055 158);
-  --color-mat-deep: oklch(28% 0.05 158);
-  --color-grid-minor: oklch(42% 0.04 158 / 0.35);
-  --color-grid-major: oklch(85% 0.12 110 / 0.22);
-  --color-mat-guide: oklch(85% 0.12 110);
-  --color-scratch: oklch(88% 0.1 110 / 0.55);
-  --color-on-mat: oklch(92% 0.02 95);
-  --color-heading-on-mat: oklch(96% 0.01 95);
-  --color-accent-on-mat: oklch(76% 0.16 35);
-  --color-marker: oklch(88% 0.14 85 / 0.45);
-  --color-link-squiggle: oklch(76% 0.06 55);
-  --color-link-squiggle-on-mat: oklch(84% 0.05 60);
+:root,
+[data-theme="blueprint"] {
+  /* Colour — mat surface (Blueprint Midnight) */
+  --color-mat: oklch(23% 0.042 242);
+  --color-mat-deep: oklch(15.5% 0.036 246);
+  --color-grid-minor: oklch(68% 0.08 205 / 0.14);
+  --color-grid-major: oklch(78% 0.13 192 / 0.24);
+  --color-mat-guide: oklch(80% 0.13 192);
+  --color-scratch: oklch(86% 0.12 190 / 0.65);
+  --color-on-mat: oklch(93% 0.015 220);
+  --color-heading-on-mat: oklch(98% 0.008 90);
+  --color-accent-on-mat: oklch(78% 0.17 48);
+  --color-marker: oklch(86% 0.14 88 / 0.5);
+  --color-link-squiggle: oklch(68% 0.14 34);
+  --color-link-squiggle-on-mat: oklch(82% 0.12 190);
 
   /* Colour — cards & ink */
-  --color-paper: oklch(96% 0.01 90);
-  --color-paper-muted: oklch(93% 0.012 90);
-  --color-ink: oklch(24% 0.02 160);
-  --color-ink-muted: oklch(48% 0.02 160);
-  --color-ink-subtle: oklch(62% 0.02 160);
+  --color-paper: oklch(97.5% 0.008 85);
+  --color-paper-muted: oklch(93.5% 0.012 88);
+  --color-ink: oklch(20% 0.025 245);
+  --color-ink-muted: oklch(43% 0.025 245);
+  --color-ink-subtle: oklch(57% 0.022 245);
 
   /* Colour — accent & focus */
-  --color-accent: oklch(70% 0.17 35);
-  --color-accent-hover: oklch(62% 0.17 35);
-  --color-focus: oklch(70% 0.17 35);
+  --color-accent: oklch(64% 0.21 32);
+  --color-accent-hover: oklch(56% 0.21 32);
+  --color-accent-secondary: oklch(60% 0.16 172);
+  --color-accent-secondary-soft: oklch(93% 0.045 172);
+  --color-focus: oklch(72% 0.18 192);
   --color-sticker-outline: oklch(100% 0 0);
-  --color-shadow: oklch(20% 0.03 160 / 0.22);
+  --color-shadow: oklch(12% 0.035 245 / 0.34);
 
   /* Colour — clothesline & medals */
-  --color-twine: oklch(62% 0.06 65);
-  --color-twine-shadow: oklch(42% 0.05 55 / 0.55);
-  --color-twine-highlight: oklch(72% 0.07 65 / 0.55);
+  --color-twine: oklch(66% 0.07 65);
+  --color-twine-shadow: oklch(38% 0.05 55 / 0.6);
+  --color-twine-highlight: oklch(76% 0.08 65 / 0.6);
   --color-twine-fiber: oklch(55% 0.06 58 / 0.35);
-  --color-clothespin: oklch(68% 0.08 55);
-  --color-clothespin-highlight: oklch(78% 0.06 55);
-  --color-clothespin-shadow: oklch(45% 0.05 55 / 0.35);
-  --color-clothespin-spring: oklch(58% 0.02 260);
+  --color-clothespin: oklch(70% 0.08 55);
+  --color-clothespin-highlight: oklch(80% 0.06 55);
+  --color-clothespin-shadow: oklch(35% 0.05 55 / 0.45);
+  --color-clothespin-spring: oklch(62% 0.02 260);
   --color-clothespin-spring-dark: oklch(42% 0.02 260);
-  --color-polaroid-placeholder: oklch(78% 0.01 90);
-  /* Clothesline clip anchors — tune spring/overlap if pin/rope drifts */
+  --color-polaroid-placeholder: oklch(88% 0.015 220);
+
+  /* Clothesline clip anchors */
   --clip-height: 6rem;
   --clip-width: 3.25rem;
   --clip-spring-from-top: 27px;
   --clip-jaw-overlap: 22px;
-  --color-medal-gold: oklch(72% 0.14 85);
-  --color-medal-silver: oklch(72% 0.02 260);
-  --color-medal-bronze: oklch(58% 0.1 55);
 
-  /* GitHub graph greens — light → dark (GitHub light-mode order) */
-  --color-gh-0: oklch(93% 0.015 158);
-  --color-gh-1: oklch(84% 0.11 158);
-  --color-gh-2: oklch(72% 0.14 158);
-  --color-gh-3: oklch(58% 0.14 158);
-  --color-gh-4: oklch(42% 0.12 158);
+  --color-medal-gold: oklch(74% 0.16 82);
+  --color-medal-silver: oklch(72% 0.03 245);
+  --color-medal-bronze: oklch(60% 0.12 52);
+
+  /* GitHub graph — crisp emerald-teal scale */
+  --color-gh-0: oklch(93% 0.014 210);
+  --color-gh-1: oklch(83% 0.10 176);
+  --color-gh-2: oklch(71% 0.14 172);
+  --color-gh-3: oklch(57% 0.15 168);
+  --color-gh-4: oklch(42% 0.13 166);
 
   /* Typography */
   --font-display: var(--font-inter), system-ui, sans-serif;
@@ -106,6 +107,40 @@
 
   /* Layout */
   --content-max: 42rem;
-  --content-max-canvas: 72rem;
+  --content-max-canvas: 74rem;
   --sticker-outline: 4px;
+}
+
+[data-theme="forest"] {
+  --color-mat: oklch(34% 0.062 158);
+  --color-mat-deep: oklch(25% 0.055 158);
+  --color-grid-minor: oklch(45% 0.045 158 / 0.32);
+  --color-grid-major: oklch(86% 0.13 108 / 0.24);
+  --color-mat-guide: oklch(85% 0.12 110);
+  --color-scratch: oklch(88% 0.1 110 / 0.55);
+  --color-on-mat: oklch(93% 0.02 95);
+  --color-accent-on-mat: oklch(78% 0.17 38);
+  --color-accent: oklch(68% 0.19 35);
+  --color-accent-hover: oklch(60% 0.19 35);
+  --color-accent-secondary: oklch(54% 0.15 158);
+  --color-accent-secondary-soft: oklch(93% 0.04 158);
+  --color-focus: oklch(70% 0.17 35);
+  --color-shadow: oklch(18% 0.03 160 / 0.28);
+}
+
+[data-theme="obsidian"] {
+  --color-mat: oklch(19% 0.015 285);
+  --color-mat-deep: oklch(13% 0.015 285);
+  --color-grid-minor: oklch(55% 0.04 285 / 0.16);
+  --color-grid-major: oklch(76% 0.14 315 / 0.22);
+  --color-mat-guide: oklch(78% 0.15 310);
+  --color-scratch: oklch(84% 0.14 75 / 0.65);
+  --color-on-mat: oklch(93% 0.01 285);
+  --color-accent-on-mat: oklch(80% 0.17 72);
+  --color-accent: oklch(62% 0.22 25);
+  --color-accent-hover: oklch(55% 0.22 25);
+  --color-accent-secondary: oklch(64% 0.18 295);
+  --color-accent-secondary-soft: oklch(93% 0.04 295);
+  --color-focus: oklch(76% 0.16 72);
+  --color-shadow: oklch(8% 0.02 285 / 0.42);
 }

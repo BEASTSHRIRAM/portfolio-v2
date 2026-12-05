@@ -11,6 +11,8 @@ import { Polaroid } from "@/components/decor/Decor";
 import { LinkPreview } from "@/components/ui/LinkPreview";
 import { XactoKnife } from "@/components/decor/XactoKnife";
 import { useDraggableEnabled } from "@/components/decor/useDraggable";
+import { AchievementBadgeSvg } from "@/components/svg/BadgeArtwork";
+import { LottieBadge } from "@/components/ui/LottieBadge";
 import {
   Clothesline,
   getClotheslineFanRotation,
@@ -45,7 +47,7 @@ function useMobileLayout() {
 }
 
 const linkIcons = [
-  { key: "article" as const, Icon: Newspaper, label: "Article" },
+  { key: "article" as const, Icon: Newspaper, label: "Certificate / Article" },
   { key: "project" as const, Icon: ExternalLink, label: "Project" },
   { key: "youtube" as const, Icon: AiFillYoutube, label: "YouTube" },
   { key: "github" as const, Icon: AiFillGithub, label: "GitHub" },
@@ -55,9 +57,9 @@ type MedalTier = "gold" | "silver" | "bronze" | "neutral";
 
 function getMedalTier(position: string): MedalTier {
   const p = position.toLowerCase();
-  if (/\bwinner\b/.test(p) && !/runner/.test(p)) return "gold";
-  if (/1st runner|runners up/.test(p)) return "silver";
-  if (/2nd runner|\brunner up\b/.test(p)) return "bronze";
+  if (/\b(winner|1st|top 24|super contributor)\b/.test(p) && !/runner/.test(p)) return "gold";
+  if (/1st runner|runners up|finalist|4th/.test(p)) return "silver";
+  if (/3rd|2nd runner|\brunner up\b/.test(p)) return "bronze";
   return "neutral";
 }
 
@@ -74,25 +76,22 @@ function PositionBadge({ position }: { position: string }) {
 
   return (
     <span className="inline-flex items-center gap-1 text-[var(--color-ink-muted)]">
-      <Icon size={11} strokeWidth={2.25} style={{ color }} aria-hidden="true" />
+      <Icon size={12} strokeWidth={2.25} style={{ color }} aria-hidden="true" />
       <span className="line-clamp-1 font-hand text-sm leading-none text-[var(--color-accent)] sm:text-base">{position}</span>
     </span>
   );
 }
 
 function AchievementPolaroid({ item, rotation }: { item: Achievement; rotation: number }) {
-  const imageSrc = item.photo ?? item.icon;
-  const hasPhoto = Boolean(item.photo);
-
   return (
     <Polaroid
       rotation={rotation}
       imageClassName="aspect-[5/4]"
       className="!pb-4 sm:!pb-5"
       image={
-        hasPhoto ? (
+        item.photo ? (
           <Image
-            src={imageSrc}
+            src={item.photo}
             alt=""
             width={200}
             height={200}
@@ -101,17 +100,7 @@ function AchievementPolaroid({ item, rotation }: { item: Achievement; rotation: 
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <Image
-              src={item.icon}
-              alt=""
-              width={48}
-              height={48}
-              sizes="48px"
-              loading="eager"
-              className="h-10 w-10 object-contain opacity-40 sm:h-12 sm:w-12"
-            />
-          </div>
+          <AchievementBadgeSvg badgeKey={item.badgeKey} />
         )
       }
       caption={
@@ -373,24 +362,29 @@ export function AchievementsSection() {
     <section
       id="hackathons"
       aria-labelledby="hackathons-heading"
-      className="relative animate-fade-up pb-9 sm:pb-10"
+      data-gsap-section
+      className="relative pb-9 sm:pb-10"
     >
       <AchievementImagePreloader />
 
       <SectionHeading
         id="hackathons-heading"
-        title="Hackathons"
+        title="Hackathons & Awards"
+        accent="on the line"
         onMat
         className="px-1"
         trailing={
-          <DraggableSticker
-            id="trophy"
-            Icon={Trophy}
-            layout="inline"
-            rotate={8}
-            draggable={draggable}
-            iconSize={18}
-          />
+          <div className="inline-flex items-center gap-2">
+            <LottieBadge kind="trophy-sparkle" size={28} />
+            <DraggableSticker
+              id="trophy"
+              Icon={Trophy}
+              layout="inline"
+              rotate={8}
+              draggable={draggable}
+              iconSize={18}
+            />
+          </div>
         }
       />
 

@@ -3,28 +3,43 @@
 import { useEffect, useState } from "react";
 import type { OpenGraphData } from "@/lib/og";
 
+const ogCache = new Map<string, OpenGraphData>();
+
+function isHttpUrl(url: string): boolean {
+  return url.startsWith("http://") || url.startsWith("https://");
+}
+
 export function useOpenGraphPreview(
   link?: string,
   enabled = true,
 ): OpenGraphData | null {
-  const [preview, setPreview] = useState<OpenGraphData | null>(null);
+  const canFetch = Boolean(enabled && link && isHttpUrl(link));
+  const [preview, setPreview] = useState<OpenGraphData | null>(() =>
+    link && ogCache.has(link) ? ogCache.get(link)! : null,
+  );
 
   useEffect(() => {
-    if (!enabled || !link) return;
+    if (!canFetch || !link) return;
+    if (ogCache.has(link)) {
+      return;
+    }
 
-    let cancelled = false;
+    const controller = new AbortController();
 
-    fetch(`/api/og?url=${encodeURIComponent(link)}`)
+    fetch(`/api/og?url=${encodeURIComponent(link)}`, { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: OpenGraphData | null) => {
-        if (!cancelled && data) setPreview(data);
+        if (!controller.signal.aborted && data) {
+          ogCache.set(link, data);
+          setPreview(data);
+        }
       })
       .catch(() => {});
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [enabled, link]);
+  }, [canFetch, link]);
 
-  return preview;
+  return link && ogCache.has(link) ? ogCache.get(link)! : preview;
 }

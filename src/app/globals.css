@@ -9,6 +9,7 @@
   --color-ink-muted: var(--color-ink-muted);
   --color-ink-subtle: var(--color-ink-subtle);
   --color-accent: var(--color-accent);
+  --color-accent-secondary: var(--color-accent-secondary);
   --color-on-mat: var(--color-on-mat);
   --color-accent-on-mat: var(--color-accent-on-mat);
   --font-sans: var(--font-body);

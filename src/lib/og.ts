@@ -35,11 +35,16 @@ export type OpenGraphData = {
 };
 
 export async function fetchOpenGraph(url: string): Promise<OpenGraphData> {
+  if (!url.startsWith("http://") && !url.startsWith("https://")) {
+    return { image: null, title: null, description: null };
+  }
+
   const response = await fetch(url, {
     headers: {
       "User-Agent": "Mozilla/5.0 (compatible; PortfolioBot/1.0)",
       Accept: "text/html",
     },
+    signal: AbortSignal.timeout(2500),
     next: { revalidate: 86_400 },
   });
 

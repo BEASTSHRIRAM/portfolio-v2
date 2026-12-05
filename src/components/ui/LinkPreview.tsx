@@ -192,11 +192,12 @@ export function LinkPreview({
   const caption = getLinkPreviewCaption(href);
   const mappedImage = getLinkPreviewImage(href);
   const localPreviewKey = mappedImage ? `${href}|${mappedImage}` : null;
+  const [hasOpened, setHasOpened] = useState(false);
   const [failedLocalKey, setFailedLocalKey] = useState<string | null>(null);
   const [failedRemoteSrc, setFailedRemoteSrc] = useState<string | null>(null);
 
   const localFailed = localPreviewKey !== null && failedLocalKey === localPreviewKey;
-  const ogPreview = useOpenGraphPreview(href, !mappedImage || localFailed);
+  const ogPreview = useOpenGraphPreview(href, hasOpened && (!mappedImage || localFailed));
 
   const localSrc = mappedImage && !localFailed ? mappedImage : null;
   const remoteSrc = ogPreview?.image;
@@ -209,7 +210,13 @@ export function LinkPreview({
     : null;
 
   return (
-    <HoverCard openDelay={140} closeDelay={120}>
+    <HoverCard
+      openDelay={140}
+      closeDelay={120}
+      onOpenChange={(open) => {
+        if (open && !hasOpened) setHasOpened(true);
+      }}
+    >
       <HoverCardTrigger asChild>
         <a
           href={href}

@@ -13,6 +13,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { LinkPreview } from "@/components/ui/LinkPreview";
 import { TapedCard } from "@/components/decor/Decor";
 import { CutoutStickers } from "@/components/decor/CutoutStickers";
+import { OrgBadgeSvg } from "@/components/svg/BadgeArtwork";
 import {
   formatDurationWithTenure,
   totalTenureFromDurations,
@@ -35,6 +36,7 @@ function TimelineDot() {
 function TimelineLine() {
   return (
     <div
+      data-gsap-timeline-rail
       className="pointer-events-none absolute bottom-0 w-px -translate-x-1/2 border-l border-dashed border-[var(--color-ink-subtle)]/50"
       style={{ left: "calc(var(--logo-w) / 2)", top: "calc(var(--logo-w) + var(--logo-gap))" }}
       aria-hidden="true"
@@ -42,20 +44,24 @@ function TimelineLine() {
   );
 }
 
-function OrgLogo({ icon }: { icon: string }) {
+function OrgLogo({ logo, badgeKey }: { logo?: string; badgeKey: string }) {
   return (
     <div
-      className="relative z-10 flex shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-sticker-outline)] bg-[var(--color-paper)] shadow-[2px_3px_0_var(--color-shadow)]"
+      className="relative z-10 flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--color-sticker-outline)] bg-[var(--color-paper)] shadow-[2px_3px_0_var(--color-shadow)]"
       style={{ width: "var(--logo-w)", height: "var(--logo-w)" }}
     >
-      <Image
-        src={icon}
-        alt=""
-        width={32}
-        height={32}
-        sizes="40px"
-        className="h-[calc(var(--logo-w)-0.5rem)] w-[calc(var(--logo-w)-0.5rem)] rounded-full object-cover"
-      />
+      {logo ? (
+        <Image
+          src={logo}
+          alt=""
+          width={32}
+          height={32}
+          sizes="40px"
+          className="h-[calc(var(--logo-w)-0.4rem)] w-[calc(var(--logo-w)-0.4rem)] rounded-full object-cover"
+        />
+      ) : (
+        <OrgBadgeSvg badgeKey={badgeKey} className="h-full w-full" />
+      )}
     </div>
   );
 }
@@ -110,7 +116,7 @@ function TimelineEntry({ children }: { children: React.ReactNode }) {
 }
 
 function ExperienceCompany({ exp }: { exp: Experience }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(exp.id === "agentscope");
   const latest = exp.positions[0];
   const summary = latest?.content[0]?.text ?? "";
   const hasMore =
@@ -125,9 +131,9 @@ function ExperienceCompany({ exp }: { exp: Experience }) {
   );
 
   return (
-    <article className={timelineArticleClass}>
+    <article className={timelineArticleClass} data-gsap-stagger-item>
       <TimelineLine />
-      <OrgLogo icon={exp.logo} />
+      <OrgLogo logo={exp.logo} badgeKey={exp.badgeKey} />
 
       <div className="min-w-0 flex-1">
         <OrgHeader
@@ -194,9 +200,9 @@ function EducationItem({ edu }: { edu: (typeof educationList)[number] }) {
   const tenure = totalTenureFromDurations([edu.duration]);
 
   return (
-    <article className={timelineArticleClass}>
+    <article className={timelineArticleClass} data-gsap-stagger-item>
       <TimelineLine />
-      <OrgLogo icon={edu.icon} />
+      <OrgLogo badgeKey={edu.badgeKey} />
 
       <div className="min-w-0 flex-1">
         <OrgHeader title={edu.title} link={edu.link} tenure={tenure} />
@@ -226,18 +232,23 @@ function EducationItem({ edu }: { edu: (typeof educationList)[number] }) {
 
 export function TimelineSection() {
   return (
-    <section id="experience" aria-labelledby="experience-heading" className="relative animate-fade-up">
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      data-gsap-section
+      className="relative"
+    >
       <CutoutStickers stickers={experienceStickers} />
       <TapedCard rotation={0} className="relative z-10">
-        <SectionHeading id="experience-heading" title="Experience" accent="& education" />
-        <div className="space-y-4">
+        <SectionHeading id="experience-heading" title="Experience, OSS" accent="& education" />
+        <div className="space-y-5" data-gsap-stagger-group>
           {experiences.map((exp) => (
             <ExperienceCompany key={exp.id} exp={exp} />
           ))}
         </div>
-        <div className="my-5 h-px bg-[var(--color-ink-subtle)]/15" />
+        <div className="my-6 h-px bg-[var(--color-ink-subtle)]/15" />
         <h3 className="mb-4 text-sm font-semibold text-[var(--color-ink)]">Education</h3>
-        <div className="space-y-4">
+        <div className="space-y-4" data-gsap-stagger-group>
           {educationList.map((edu) => (
             <EducationItem key={edu.id} edu={edu} />
           ))}
