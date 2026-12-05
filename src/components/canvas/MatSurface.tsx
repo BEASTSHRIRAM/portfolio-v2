@@ -310,6 +310,14 @@ export function MatSurface({ variant = "fixed", className, children }: MatSurfac
           backgroundPosition: "left bottom",
         }}
       />
+      <div
+        data-gsap-spotlight
+        className="pointer-events-none fixed -top-[220px] -left-[220px] hidden h-[440px] w-[440px] rounded-full opacity-75 lg:block"
+        style={{
+          background:
+            "radial-gradient(circle, color-mix(in oklab, var(--color-mat-guide), transparent 82%) 0%, transparent 70%)",
+        }}
+      />
       <MatSvgOverlay />
       {children}
     </div>

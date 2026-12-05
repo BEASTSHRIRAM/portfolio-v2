@@ -1,6 +1,6 @@
 "use client";
 
-import { Compass, FileText, Terminal } from "lucide-react";
+import { Compass, FileText, Search, Terminal } from "lucide-react";
 import { connectLink, navSections, resumeLink } from "@/data/portfolio";
 import { buttonVariants } from "@/components/ui/button";
 import { LinkPreview } from "@/components/ui/LinkPreview";
@@ -12,9 +12,10 @@ import { track } from "@/lib/analytics";
 type FloatingNavProps = {
   onOpenTerminal?: () => void;
   onStartTour?: () => void;
+  onOpenPalette?: () => void;
 };
 
-export function FloatingNav({ onOpenTerminal, onStartTour }: FloatingNavProps) {
+export function FloatingNav({ onOpenTerminal, onStartTour, onOpenPalette }: FloatingNavProps) {
   const { scrollTo } = useSmoothScroll();
 
   return (
@@ -52,6 +53,19 @@ export function FloatingNav({ onOpenTerminal, onStartTour }: FloatingNavProps) {
           >
             <Compass size={12} aria-hidden="true" />
             <span className="hidden md:inline">Tour</span>
+          </button>
+        )}
+
+        {onOpenPalette && (
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            title="Open Command Palette (Ctrl+K)"
+            aria-label="Open Command Palette"
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-[var(--color-on-mat)]/25 bg-[var(--color-mat)]/60 px-2 font-mono text-[11px] text-[var(--color-on-mat)] transition-colors hover:border-[var(--color-accent-on-mat)] hover:text-white sm:h-8"
+          >
+            <Search size={11} aria-hidden="true" />
+            <span className="hidden lg:inline">⌘K</span>
           </button>
         )}
 

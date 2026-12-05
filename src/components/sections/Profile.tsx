@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Download, Play, Terminal, Timer } from "lucide-react";
+import { Download, Play, Target, Terminal, Timer } from "lucide-react";
 import {
   githubGraphConfig,
   heroStats,
@@ -205,8 +205,14 @@ function HeroStatsStrip() {
   );
 }
 
-function HeroTourBanner({ onStartTour }: { onStartTour?: () => void }) {
-  if (!onStartTour) return null;
+function HeroTourBanner({
+  onStartTour,
+  onOpenRoleFit,
+}: {
+  onStartTour?: () => void;
+  onOpenRoleFit?: () => void;
+}) {
+  if (!onStartTour && !onOpenRoleFit) return null;
 
   return (
     <div
@@ -231,14 +237,28 @@ function HeroTourBanner({ onStartTour }: { onStartTour?: () => void }) {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onStartTour}
-        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border-2 border-[var(--color-sticker-outline)] bg-[var(--color-accent)] px-4 py-2 text-xs font-semibold text-white shadow-[2px_3px_0_var(--color-shadow)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-      >
-        <Play size={12} fill="currentColor" aria-hidden="true" />
-        <span>Watch My Journey</span>
-      </button>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {onOpenRoleFit && (
+          <button
+            type="button"
+            onClick={onOpenRoleFit}
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--color-on-mat)]/35 bg-[var(--color-mat-deep)]/85 px-3 py-2 text-xs font-semibold text-[var(--color-on-mat)] transition-colors hover:border-[var(--color-accent-on-mat)] hover:text-white"
+          >
+            <Target size={12} className="text-[var(--color-accent-on-mat)]" aria-hidden="true" />
+            <span>Role Match</span>
+          </button>
+        )}
+        {onStartTour && (
+          <button
+            type="button"
+            onClick={onStartTour}
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-[var(--color-sticker-outline)] bg-[var(--color-accent)] px-4 py-2 text-xs font-semibold text-white shadow-[2px_3px_0_var(--color-shadow)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+          >
+            <Play size={12} fill="currentColor" aria-hidden="true" />
+            <span>Watch My Journey</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -247,9 +267,15 @@ type ProfileSectionProps = {
   initialContributions?: ContributionDay[];
   onOpenTerminal?: () => void;
   onStartTour?: () => void;
+  onOpenRoleFit?: () => void;
 };
 
-export function ProfileSection({ initialContributions, onOpenTerminal, onStartTour }: ProfileSectionProps) {
+export function ProfileSection({
+  initialContributions,
+  onOpenTerminal,
+  onStartTour,
+  onOpenRoleFit,
+}: ProfileSectionProps) {
   return (
     <section id="profile" aria-labelledby="profile-heading">
       <LinkPreviewImagePreloader />
@@ -257,6 +283,7 @@ export function ProfileSection({ initialContributions, onOpenTerminal, onStartTo
         <div className="flex items-start gap-3 lg:contents">
           <div
             data-gsap-hero="polaroid"
+            data-tilt-card
             className="flex w-fit shrink-0 flex-col items-start lg:col-start-1 lg:row-start-1 lg:row-span-5 lg:z-[35]"
           >
             <Polaroid
@@ -321,7 +348,7 @@ export function ProfileSection({ initialContributions, onOpenTerminal, onStartTo
         </div>
 
         <div className="lg:col-start-2 lg:row-start-3">
-          <HeroTourBanner onStartTour={onStartTour} />
+          <HeroTourBanner onStartTour={onStartTour} onOpenRoleFit={onOpenRoleFit} />
         </div>
 
         <div className="lg:col-start-2 lg:row-start-4">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CanvasBackground } from "@/components/canvas/CanvasBackground";
 import { FloatingNav } from "@/components/layout/FloatingNav";
 import { Footer } from "@/components/layout/Footer";
@@ -17,6 +17,8 @@ import { ProjectsSection } from "@/components/sections/Projects";
 import { BlogsSection } from "@/components/sections/Blogs";
 import { PortfolioTerminal } from "@/components/ui/PortfolioTerminal";
 import { QuickTour } from "@/components/ui/QuickTour";
+import { RoleFitDrawer } from "@/components/ui/RoleFitDrawer";
+import { CommandPalette } from "@/components/ui/CommandPalette";
 import type { ContributionDay } from "@/lib/githubContributions";
 import type { BlogPost } from "@/lib/blogs";
 
@@ -27,6 +29,8 @@ type SiteShellProps = {
 
 export function SiteShell({ initialContributions, blogs }: SiteShellProps) {
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [roleFitOpen, setRoleFitOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [tourActive, setTourActive] = useState(false);
   const [tourRunId, setTourRunId] = useState(0);
 
@@ -34,6 +38,17 @@ export function SiteShell({ initialContributions, blogs }: SiteShellProps) {
     setTourRunId((prev) => prev + 1);
     setTourActive(true);
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <SoundProvider>
@@ -47,12 +62,14 @@ export function SiteShell({ initialContributions, blogs }: SiteShellProps) {
               <FloatingNav
                 onOpenTerminal={() => setTerminalOpen(true)}
                 onStartTour={startTour}
+                onOpenPalette={() => setPaletteOpen(true)}
               />
               <main className="flex flex-col gap-[var(--space-2xl)] lg:gap-[var(--space-3xl)] [&>#hackathons]:-mt-2 lg:[&>#hackathons]:-mt-6">
                 <ProfileSection
                   initialContributions={initialContributions}
                   onOpenTerminal={() => setTerminalOpen(true)}
                   onStartTour={startTour}
+                  onOpenRoleFit={() => setRoleFitOpen(true)}
                 />
                 <AchievementsSection />
                 <SkillsSection />
@@ -65,6 +82,15 @@ export function SiteShell({ initialContributions, blogs }: SiteShellProps) {
             </div>
           </div>
           <PortfolioTerminal open={terminalOpen} onClose={() => setTerminalOpen(false)} />
+          <RoleFitDrawer open={roleFitOpen} onClose={() => setRoleFitOpen(false)} />
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            onOpenTerminal={() => setTerminalOpen(true)}
+            onStartTour={startTour}
+            onOpenRoleFit={() => setRoleFitOpen(true)}
+            blogs={blogs}
+          />
           <QuickTour
             key={tourRunId}
             active={tourActive}

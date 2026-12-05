@@ -317,7 +317,7 @@ export function ProjectsSection() {
   const stageRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const { scrollTo } = useSmoothScroll();
+  const { scrollTo, stop, start } = useSmoothScroll();
 
   const filteredProjects =
     category === "all" ? projects : projects.filter((p) => p.category === category);
@@ -379,12 +379,16 @@ export function ProjectsSection() {
 
   useEffect(() => {
     if (!selected) return;
+    stop();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelected(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selected]);
+    return () => {
+      start();
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selected, stop, start]);
 
   const handleFilterChange = (next: "all" | ProjectCategory) => {
     setCategory(next);
@@ -542,6 +546,7 @@ export function ProjectsSection() {
           onClick={() => setSelected(null)}
         >
           <div
+            data-lenis-prevent
             className="relative max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-[var(--radius-lg)] border-4 border-[var(--color-sticker-outline)] bg-[var(--color-paper)] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
             onClick={(e) => e.stopPropagation()}
           >

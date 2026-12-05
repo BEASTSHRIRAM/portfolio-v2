@@ -6,19 +6,25 @@ import { Award, ExternalLink, ShieldCheck, X } from "lucide-react";
 import { certifications, type Certification } from "@/data/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Polaroid } from "@/components/decor/Decor";
+import { useSmoothScroll } from "@/components/motion/GsapChoreography";
 
 export function CertificationsSection() {
   const [selected, setSelected] = useState<Certification | null>(null);
+  const { stop, start } = useSmoothScroll();
   const rotations = [-1.4, 1.1, -0.9, 1.3];
 
   useEffect(() => {
     if (!selected) return;
+    stop();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelected(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selected]);
+    return () => {
+      start();
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selected, stop, start]);
 
   return (
     <section id="certifications" aria-labelledby="certifications-heading" data-gsap-section>
@@ -35,7 +41,7 @@ export function CertificationsSection() {
         className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
       >
         {certifications.map((cert, index) => (
-          <div key={cert.id} data-gsap-stagger-item>
+          <div key={cert.id} data-gsap-stagger-item data-tilt-card>
             <Polaroid
               rotation={rotations[index % rotations.length]}
               pinned

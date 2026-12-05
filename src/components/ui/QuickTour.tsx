@@ -191,17 +191,18 @@ export function QuickTour({ active, onClose }: QuickTourProps) {
   const advanceStep = useCallback(
     (delta: -1 | 1) => {
       setElapsedPct(0);
-      setStepIndex((prev) => {
-        const next = prev + delta;
-        if (next < 0) return 0;
-        if (next >= TOUR_STEPS.length) {
-          onClose();
-          return 0;
-        }
-        return next;
-      });
+      const next = stepIndex + delta;
+      if (next < 0) {
+        setStepIndex(0);
+        return;
+      }
+      if (next >= TOUR_STEPS.length) {
+        onClose();
+        return;
+      }
+      setStepIndex(next);
     },
-    [onClose],
+    [onClose, stepIndex],
   );
 
   // Step timer & smooth progress bar
@@ -263,7 +264,7 @@ export function QuickTour({ active, onClose }: QuickTourProps) {
               <Sparkles size={11} aria-hidden="true" />
               {currentStep.badge}
             </span>
-            <span className="text-xs font-semibold text-white truncate">
+            <span className="truncate text-xs font-semibold text-white">
               {currentStep.title}
             </span>
           </div>
