@@ -1,7 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent, type MouseEvent } from "react";
-import { levelFromCount, type ContributionDay } from "@/lib/githubContributions";
+import {
+  createElement,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FocusEvent,
+  type MouseEvent,
+} from "react";
+import { ChevronDown, Code2 } from "lucide-react";
+import {
+  levelFromCount,
+  type ContributionDay,
+  type OssContribution,
+} from "@/lib/githubContributions";
+import { getStackIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { LinkPreview } from "@/components/ui/LinkPreview";
 
@@ -14,6 +29,7 @@ type TooltipState = {
 export type GitHubGraphProps = {
   username: string;
   initialDays?: ContributionDay[];
+  initialOssContributions?: OssContribution[];
   months?: number;
   cellSize?: number;
   cellGap?: number;
@@ -31,6 +47,15 @@ const DEFAULT_COLORS = [
   "var(--color-gh-3)",
   "var(--color-gh-4)",
 ];
+
+const LANGUAGE_COLORS: Record<string, string> = {
+  Java: "#e76f00",
+  Python: "#3572A5",
+  TypeScript: "#3178c6",
+  JavaScript: "#eab308",
+  Go: "#00ADD8",
+  Rust: "#dea584",
+};
 
 const WEEKDAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
 const ESTIMATED_WEEKS = 53;
@@ -116,9 +141,151 @@ function getMonthLabels(weeks: (ContributionDay | null)[][]) {
   return labels;
 }
 
+function OrgAvatar({
+  src,
+  owner,
+  sizeClass = "h-5 w-5",
+}: {
+  src: string;
+  owner: string;
+  sizeClass?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed || !src) {
+    return (
+      <span
+        className={cn(
+          "inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--color-ink-subtle)]/25 bg-[var(--color-ink)] text-[9px] font-bold uppercase text-[var(--color-paper)]",
+          sizeClass,
+        )}
+        aria-hidden="true"
+      >
+        {owner.slice(0, 2)}
+      </span>
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      width={20}
+      height={20}
+      onError={() => setFailed(true)}
+      className={cn(
+        "shrink-0 rounded-full border border-[var(--color-ink-subtle)]/20 bg-white object-cover",
+        sizeClass,
+      )}
+    />
+  );
+}
+
+function OssContributionsDrawer({
+  contributions,
+}: {
+  contributions: OssContribution[];
+}) {
+  const [expanded, setExpanded] = useState(false);
+
+  if (contributions.length === 0) return null;
+
+  return (
+    <div className="mt-3 border-t border-[var(--color-ink-subtle)]/15 pt-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className="text-xs font-medium text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+        >
+          OSS contributions:
+        </button>
+
+        <div className="flex items-center gap-2">
+          {!expanded && (
+            <div className="flex items-center -space-x-1.5">
+              {contributions.slice(0, 4).map((item) => (
+                <OrgAvatar
+                  key={item.repo}
+                  src={item.avatarUrl}
+                  owner={item.owner}
+                  sizeClass="h-5 w-5 ring-2 ring-[var(--color-paper)]"
+                />
+              ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            aria-label={expanded ? "Collapse OSS contributions" : "Expand OSS contributions"}
+            className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--color-ink-subtle)]/30 bg-[var(--color-paper-muted)]/60 text-[var(--color-ink-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
+          >
+            <ChevronDown
+              size={13}
+              className={cn("transition-transform duration-200", expanded && "rotate-180")}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+      </div>
+
+      {expanded && (
+        <ul className="mt-2.5 space-y-1">
+          {contributions.map((item) => {
+            const LangIcon = getStackIcon(item.language);
+            const langColor = LANGUAGE_COLORS[item.language] ?? "var(--color-ink-muted)";
+
+            return (
+              <li key={item.repo}>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-3 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-[var(--color-paper-muted)]"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <OrgAvatar
+                      src={item.avatarUrl}
+                      owner={item.owner}
+                      sizeClass="h-4 w-4"
+                    />
+                    <span className="truncate font-medium text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                      {item.repo}
+                    </span>
+                  </span>
+
+                  <span className="flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-[var(--color-ink-muted)]">
+                    {LangIcon ? (
+                      createElement(LangIcon, {
+                        size: 13,
+                        style: { color: langColor },
+                        "aria-label": item.language,
+                      })
+                    ) : (
+                      <Code2 size={13} style={{ color: langColor }} aria-hidden="true" />
+                    )}
+                    <span className="tabular-nums font-semibold text-[var(--color-ink)]">
+                      {item.prCount}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function GitHubGraph({
   username,
   initialDays,
+  initialOssContributions = [],
   months = 12,
   cellSize = 11,
   cellGap = 3,
@@ -184,6 +351,11 @@ export function GitHubGraph({
     return days.filter((day) => parseDate(day.date) >= cutoff);
   }, [days, resolvedMonths]);
 
+  const totalYearlyContributions = useMemo(
+    () => days.reduce((sum, day) => sum + day.count, 0),
+    [days],
+  );
+
   const weeks = useMemo(() => buildWeeks(visibleDays), [visibleDays]);
   const monthLabels = useMemo(() => getMonthLabels(weeks), [weeks]);
 
@@ -193,10 +365,7 @@ export function GitHubGraph({
   const gridHeight = 7 * resolvedCellSize + 6 * resolvedCellGap;
   const cellStyle = { width: resolvedCellSize, height: resolvedCellSize };
 
-  function showTooltip(
-    target: HTMLElement,
-    text: string,
-  ) {
+  function showTooltip(target: HTMLElement, text: string) {
     const grid = gridRef.current;
     if (!grid) return;
     const gridRect = grid.getBoundingClientRect();
@@ -221,9 +390,16 @@ export function GitHubGraph({
   }
 
   return (
-    <div className={cn("w-full max-w-full lg:w-fit", className)} aria-label={`GitHub contributions for ${username}`}>
+    <div
+      className={cn("w-full max-w-full lg:w-fit", className)}
+      aria-label={`GitHub contributions for ${username}`}
+    >
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <p className="text-xs font-medium text-[var(--color-ink-muted)]">GitHub activity</p>
+        <p className="text-xs font-medium text-[var(--color-ink-muted)]">
+          {totalYearlyContributions > 0
+            ? `${totalYearlyContributions} contributions in the last year`
+            : "GitHub activity"}
+        </p>
         <LinkPreview
           href={`https://github.com/${username}`}
           className="text-xs text-[var(--color-ink-subtle)] hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
@@ -336,6 +512,8 @@ export function GitHubGraph({
           )}
         </>
       )}
+
+      <OssContributionsDrawer contributions={initialOssContributions} />
     </div>
   );
 }

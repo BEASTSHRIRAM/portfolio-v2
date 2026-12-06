@@ -18,7 +18,10 @@ import { GitHubGraph } from "@/components/sections/GitHubGraph";
 import { Polaroid, Stamp, StickyNote, TapedCard } from "@/components/decor/Decor";
 import { SoundToggle } from "@/components/sound/SoundToggle";
 import { LottieBadge } from "@/components/ui/LottieBadge";
-import type { ContributionDay } from "@/lib/githubContributions";
+import type {
+  ContributionDay,
+  OssContribution,
+} from "@/lib/githubContributions";
 
 function renderSegment(segment: IntroSegment, key: number) {
   switch (segment.type) {
@@ -265,6 +268,7 @@ function HeroTourBanner({
 
 type ProfileSectionProps = {
   initialContributions?: ContributionDay[];
+  initialOssContributions?: OssContribution[];
   onOpenTerminal?: () => void;
   onStartTour?: () => void;
   onOpenRoleFit?: () => void;
@@ -272,6 +276,7 @@ type ProfileSectionProps = {
 
 export function ProfileSection({
   initialContributions,
+  initialOssContributions,
   onOpenTerminal,
   onStartTour,
   onOpenRoleFit,
@@ -365,6 +370,7 @@ export function ProfileSection({
               username={siteConfig.githubUsername}
               {...githubGraphConfig}
               initialDays={initialContributions}
+              initialOssContributions={initialOssContributions}
               className="w-full min-w-0"
             />
           </TapedCard>
