@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Terminal } from "lucide-react";
+import { Compass, FileText, Search, Terminal } from "lucide-react";
 import { connectLink, navSections, resumeLink } from "@/data/portfolio";
 import { buttonVariants } from "@/components/ui/button";
 import { LinkPreview } from "@/components/ui/LinkPreview";
@@ -11,9 +11,11 @@ import { track } from "@/lib/analytics";
 
 type FloatingNavProps = {
   onOpenTerminal?: () => void;
+  onStartTour?: () => void;
+  onOpenPalette?: () => void;
 };
 
-export function FloatingNav({ onOpenTerminal }: FloatingNavProps) {
+export function FloatingNav({ onOpenTerminal, onStartTour, onOpenPalette }: FloatingNavProps) {
   const { scrollTo } = useSmoothScroll();
 
   return (
@@ -40,6 +42,32 @@ export function FloatingNav({ onOpenTerminal }: FloatingNavProps) {
         <div className="mx-0.5 h-4 w-px shrink-0 bg-[var(--color-on-mat)]/20" aria-hidden="true" />
 
         <ThemeSwitcher />
+
+        {onStartTour && (
+          <button
+            type="button"
+            onClick={onStartTour}
+            title="Launch 45-second Hiring Manager Guided Tour"
+            aria-label="Launch guided portfolio tour"
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-[var(--color-accent-on-mat)]/50 bg-[var(--color-accent)]/20 px-2 text-[11px] font-semibold text-[var(--color-accent-on-mat)] transition-colors hover:bg-[var(--color-accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] sm:h-8 sm:px-2.5 sm:text-xs"
+          >
+            <Compass size={12} aria-hidden="true" />
+            <span className="hidden md:inline">Tour</span>
+          </button>
+        )}
+
+        {onOpenPalette && (
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            title="Open Command Palette (Ctrl+K)"
+            aria-label="Open Command Palette"
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-[var(--color-on-mat)]/25 bg-[var(--color-mat)]/60 px-2 font-mono text-[11px] text-[var(--color-on-mat)] transition-colors hover:border-[var(--color-accent-on-mat)] hover:text-white sm:h-8"
+          >
+            <Search size={11} aria-hidden="true" />
+            <span className="hidden lg:inline">⌘K</span>
+          </button>
+        )}
 
         {onOpenTerminal && (
           <button

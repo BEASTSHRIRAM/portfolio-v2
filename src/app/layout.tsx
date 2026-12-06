@@ -100,7 +100,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="blueprint"
+      data-theme="obsidian"
       className={`${inter.variable} ${indieFlower.variable} h-full antialiased`}
     >
       <head>

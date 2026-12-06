@@ -12,6 +12,7 @@ import {
   skillCategories,
 } from "@/data/portfolio";
 import { applyWorkbenchTheme, type WorkbenchTheme } from "@/components/ui/ThemeSwitcher";
+import { useSmoothScroll } from "@/components/motion/GsapChoreography";
 
 type TerminalLine = {
   id: number;
@@ -51,19 +52,22 @@ export function PortfolioTerminal({ open, onClose }: PortfolioTerminalProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const idCounter = useRef(2);
+  const { stop, start } = useSmoothScroll();
 
   useEffect(() => {
     if (!open) return;
+    stop();
     const timer = window.setTimeout(() => inputRef.current?.focus(), 40);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      start();
       window.clearTimeout(timer);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onClose]);
+  }, [open, onClose, stop, start]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -245,6 +249,7 @@ export function PortfolioTerminal({ open, onClose }: PortfolioTerminalProps) {
 
         <div
           ref={scrollRef}
+          data-lenis-prevent
           onClick={() => inputRef.current?.focus()}
           className="flex-1 cursor-text overflow-y-auto p-4 font-mono text-xs leading-relaxed sm:text-[13px]"
         >

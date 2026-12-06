@@ -607,3 +607,10 @@ body {
     transition: none;
   }
 }
+
+/* Guided Quick Tour active spotlight */
+[data-tour-spotlight="true"] {
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 2px var(--color-accent-on-mat), 0 0 36px oklch(75% 0.16 70 / 0.25);
+  transition: box-shadow 350ms var(--ease-out);
+}

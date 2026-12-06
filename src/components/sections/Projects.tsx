@@ -1,8 +1,18 @@
 "use client";
 
-import { createElement, useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, ExternalLink, Layers, Sparkles, X } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Layers,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { AiFillGithub, AiFillYoutube, getStackIcon } from "@/lib/icons";
 import {
   projects,
@@ -13,21 +23,25 @@ import {
 } from "@/data/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/button";
-import { PinnedCard } from "@/components/decor/Decor";
 import { CutoutStickers } from "@/components/decor/CutoutStickers";
+import { Clothespin } from "@/components/decor/Clothesline";
+import { WashiTape } from "@/components/decor/PushPin";
 import { resetAllStickerPositions } from "@/components/decor/useDraggable";
 import { LinkPreview } from "@/components/ui/LinkPreview";
 import { ProjectPreviewVideo } from "@/components/ui/ProjectPreviewVideo";
 import { ProjectArtwork } from "@/components/svg/ProjectArtwork";
-import { animateFilteredCards } from "@/components/motion/GsapChoreography";
+import { useSmoothScroll } from "@/components/motion/GsapChoreography";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics";
+
+gsap.registerPlugin(ScrollTrigger);
 
 function isLocalAsset(src: string) {
   return src.startsWith("/");
 }
 
-const projectCoverSizes = "(min-width: 1280px) 30vw, (min-width: 520px) 45vw, 90vw";
+const projectCoverSizes = "(min-width: 1280px) 330px, 280px";
+const BASE_ROTATIONS = [-1.6, 1.3, -1.0, 1.5, -1.2, 0.9];
 
 const CATEGORY_TABS: { id: "all" | ProjectCategory; label: string }[] = [
   { id: "all", label: "All" },
@@ -82,10 +96,7 @@ function StackIcon({ tech }: { tech: ProjectStackItem }) {
 
   if (tech.icon) {
     return (
-      <span
-        title={tech.name}
-        className="inline-flex shrink-0 items-center justify-center"
-      >
+      <span title={tech.name} className="inline-flex shrink-0 items-center justify-center">
         <Image
           src={tech.icon}
           alt=""
@@ -183,144 +194,334 @@ function ProjectLinks({
   );
 }
 
-function ProjectCardContent({
+function HorizontalRopeSvg() {
+  return (
+    <div
+      className="pointer-events-none absolute -top-1 right-0 left-0 z-10 h-6"
+      aria-hidden="true"
+    >
+      <svg
+        className="h-full w-full"
+        preserveAspectRatio="none"
+        viewBox="0 0 1000 24"
+      >
+        <line
+          x1="0"
+          y1="13"
+          x2="1000"
+          y2="13"
+          stroke="var(--color-twine-shadow)"
+          strokeWidth="4"
+        />
+        <line
+          x1="0"
+          y1="12"
+          x2="1000"
+          y2="12"
+          stroke="var(--color-twine)"
+          strokeWidth="3.2"
+        />
+        <line
+          x1="0"
+          y1="11"
+          x2="1000"
+          y2="11"
+          stroke="var(--color-twine-highlight)"
+          strokeWidth="1.2"
+          strokeDasharray="6 8"
+        />
+      </svg>
+    </div>
+  );
+}
+
+function HangingProjectCard({
   project,
+  index,
   onSelect,
 }: {
   project: Project;
+  index: number;
   onSelect: (project: Project) => void;
 }) {
+  const rotation = BASE_ROTATIONS[index % BASE_ROTATIONS.length] ?? 0;
+
   return (
-    <>
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => onSelect(project)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onSelect(project);
-          }
-        }}
-        className="cursor-pointer transition-transform duration-200 hover:scale-[1.015] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-        aria-label={`Inspect ${project.title} architecture`}
-      >
-        <ProjectPreview project={project} />
+    <div
+      data-rope-card
+      className="relative flex w-[17.5rem] shrink-0 flex-col items-center pt-[4.1rem] sm:w-[20.5rem]"
+      style={{
+        transform: `rotate(${rotation}deg)`,
+        transformOrigin: "top center",
+      }}
+    >
+      {/* Clothespin straddling the overhead rope and gripping the card */}
+      <div className="pointer-events-none absolute top-0 left-1/2 z-30 -translate-x-1/2">
+        <Clothespin />
       </div>
-      <div className="min-w-0">
-        <div className="flex min-w-0 items-start gap-2">
-          <h3
-            className="min-w-0 flex-1 text-base font-semibold leading-snug text-[var(--color-ink)]"
-            style={{ overflowWrap: "anywhere" }}
-          >
-            {project.title}
-          </h3>
-          <div className="flex shrink-0 items-center gap-1 pt-0.5">
-            {project.stack.slice(0, 5).map((tech) => (
-              <StackIcon key={tech.name} tech={tech} />
-            ))}
-          </div>
+
+      <article className="relative z-20 flex w-full flex-col rounded-[var(--radius-lg)] border-2 border-[var(--color-sticker-outline)] bg-[var(--color-paper)] p-3 shadow-[5px_8px_0_var(--color-shadow)] transition-shadow duration-200 hover:shadow-[8px_12px_0_var(--color-shadow)]">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => onSelect(project)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onSelect(project);
+            }
+          }}
+          className="cursor-pointer transition-transform duration-200 hover:scale-[1.015] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+          aria-label={`Inspect ${project.title} architecture`}
+        >
+          <ProjectPreview project={project} />
         </div>
-        {project.highlight && (
-          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-accent)]">
-            <Sparkles size={10} aria-hidden="true" />
-            {project.highlight}
+
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-start gap-2">
+            <h3
+              className="min-w-0 flex-1 text-base font-semibold leading-snug text-[var(--color-ink)]"
+              style={{ overflowWrap: "anywhere" }}
+            >
+              {project.title}
+            </h3>
+            <div className="flex shrink-0 items-center gap-1 pt-0.5">
+              {project.stack.slice(0, 5).map((tech) => (
+                <StackIcon key={tech.name} tech={tech} />
+              ))}
+            </div>
+          </div>
+
+          {project.highlight && (
+            <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-accent)]">
+              <Sparkles size={10} aria-hidden="true" />
+              {project.highlight}
+            </p>
+          )}
+
+          <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+            {project.content}
           </p>
-        )}
-        <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-          {project.content}
-        </p>
-        <ProjectLinks project={project} onSelect={onSelect} />
-      </div>
-    </>
+
+          <ProjectLinks project={project} onSelect={onSelect} />
+        </div>
+      </article>
+    </div>
   );
 }
 
 export function ProjectsSection() {
   const [category, setCategory] = useState<"all" | ProjectCategory>("all");
   const [selected, setSelected] = useState<Project | null>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const rotations = [-1.5, 1.2, -0.8, 1.4, -1.1, 0.9];
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const { scrollTo, stop, start } = useSmoothScroll();
 
   const filteredProjects =
     category === "all" ? projects : projects.filter((p) => p.category === category);
 
-  const handleFilterChange = (next: "all" | ProjectCategory) => {
-    setCategory(next);
-    requestAnimationFrame(() => animateFilteredCards(gridRef.current));
-  };
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!stage || !viewport || !track) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.set(track, { x: 0 });
+
+      const getTravel = () =>
+        Math.max(0, track.scrollWidth - viewport.clientWidth + 32);
+
+      if (getTravel() <= 8) return;
+
+      gsap.to(track, {
+        x: () => -getTravel(),
+        ease: "none",
+        scrollTrigger: {
+          id: "projects-rope-scroll",
+          trigger: stage,
+          pin: true,
+          scrub: 0.85,
+          anticipatePin: 1,
+          start: "top 68px",
+          end: () => `+=${Math.max(getTravel(), 360)}`,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            setScrollProgress(self.progress);
+            const rawVel = self.getVelocity() / -260;
+            const sway = Math.max(-7, Math.min(7, rawVel));
+            const cards = track.querySelectorAll<HTMLElement>("[data-rope-card]");
+            if (cards.length > 0) {
+              gsap.to(cards, {
+                rotateZ: (idx: number) => (BASE_ROTATIONS[idx % BASE_ROTATIONS.length] ?? 0) + sway,
+                duration: 0.35,
+                ease: "power2.out",
+                overwrite: "auto",
+              });
+            }
+          },
+        },
+      });
+    }, stageRef);
+
+    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 80);
+
+    return () => {
+      window.clearTimeout(refreshTimer);
+      ctx.revert();
+    };
+  }, [filteredProjects.length, category]);
 
   useEffect(() => {
     if (!selected) return;
+    stop();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelected(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selected]);
+    return () => {
+      start();
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selected, stop, start]);
+
+  const handleFilterChange = (next: "all" | ProjectCategory) => {
+    setCategory(next);
+    setScrollProgress(0);
+    const st = ScrollTrigger.getById("projects-rope-scroll");
+    if (st) {
+      scrollTo(st.start, { offset: 0, duration: 0.45 });
+    }
+  };
+
+  const stepRope = (delta: -1 | 1) => {
+    const st = ScrollTrigger.getById("projects-rope-scroll");
+    if (!st) return;
+    const span = st.end - st.start;
+    const step = span / Math.max(1, filteredProjects.length - 2);
+    const targetY = Math.max(st.start, Math.min(st.end, window.scrollY + delta * step));
+    scrollTo(targetY, { offset: 0, duration: 0.6 });
+  };
+
+  const activeIndex = Math.min(
+    filteredProjects.length,
+    Math.max(1, Math.round(scrollProgress * (filteredProjects.length - 1)) + 1),
+  );
 
   return (
-    <section id="projects" aria-labelledby="projects-heading" data-gsap-section className="relative">
+    <section id="projects" aria-labelledby="projects-heading" className="relative">
       <CutoutStickers stickers={projectStickers} />
 
-      <div className="mb-[var(--space-lg)] flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading
-          id="projects-heading"
-          title="Projects"
-          accent="pinned up"
-          onMat
-          className="!mb-0"
-          trailing={
-            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--color-on-mat)]/25 bg-[var(--color-mat-deep)]/70 px-2.5 py-0.5 text-xs font-medium text-[var(--color-on-mat)]">
-              <Layers size={11} className="text-[var(--color-accent-on-mat)]" aria-hidden="true" />
-              {filteredProjects.length} builds
-            </span>
-          }
-        />
-
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter projects by category">
-          {CATEGORY_TABS.map((tab) => {
-            const count =
-              tab.id === "all"
-                ? projects.length
-                : projects.filter((p) => p.category === tab.id).length;
-            const active = category === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => handleFilterChange(tab.id)}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-all",
-                  active
-                    ? "border-[var(--color-sticker-outline)] bg-[var(--color-accent)] text-white shadow-[2px_3px_0_var(--color-shadow)]"
-                    : "border-[var(--color-on-mat)]/25 bg-[var(--color-mat-deep)]/65 text-[var(--color-on-mat)]/85 hover:border-[var(--color-accent-on-mat)] hover:text-white",
-                )}
-              >
-                {tab.label} ({count})
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div
-        ref={gridRef}
-        data-gsap-stagger-group
-        className="relative z-10 grid grid-cols-1 gap-8 min-[520px]:grid-cols-2 xl:grid-cols-3"
-      >
-        {filteredProjects.map((project, i) => (
-          <div key={project.id} data-project-card data-gsap-stagger-item>
-            <PinnedCard
-              rotation={rotations[i % rotations.length] ?? 0}
-              className="h-full transition-transform duration-200 hover:!rotate-0 hover:-translate-y-1"
-            >
-              <ProjectCardContent project={project} onSelect={setSelected} />
-            </PinnedCard>
+      <div ref={stageRef} className="relative py-2">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <SectionHeading
+              id="projects-heading"
+              title="Projects"
+              accent="on the rope"
+              onMat
+              className="!mb-0"
+              trailing={
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--color-on-mat)]/25 bg-[var(--color-mat-deep)]/70 px-2.5 py-0.5 text-xs font-medium text-[var(--color-on-mat)]">
+                  <Layers size={11} className="text-[var(--color-accent-on-mat)]" aria-hidden="true" />
+                  {String(activeIndex).padStart(2, "0")} / {String(filteredProjects.length).padStart(2, "0")}
+                </span>
+              }
+            />
+            <p className="mt-1 font-hand text-xs text-[var(--color-accent-on-mat)] sm:text-sm">
+              Scroll down to pull the clothesline left →
+            </p>
           </div>
-        ))}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter projects by category">
+              {CATEGORY_TABS.map((tab) => {
+                const count =
+                  tab.id === "all"
+                    ? projects.length
+                    : projects.filter((p) => p.category === tab.id).length;
+                const active = category === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleFilterChange(tab.id)}
+                    className={cn(
+                      "rounded-full border px-3 py-1 text-xs font-medium transition-all",
+                      active
+                        ? "border-[var(--color-sticker-outline)] bg-[var(--color-accent)] text-white shadow-[2px_3px_0_var(--color-shadow)]"
+                        : "border-[var(--color-on-mat)]/25 bg-[var(--color-mat-deep)]/65 text-[var(--color-on-mat)]/85 hover:border-[var(--color-accent-on-mat)] hover:text-white",
+                    )}
+                  >
+                    {tab.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden items-center gap-1 sm:flex">
+              <button
+                type="button"
+                onClick={() => stepRope(-1)}
+                aria-label="Previous projects on rope"
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-on-mat)]/30 bg-[var(--color-mat-deep)]/70 text-[var(--color-on-mat)] hover:border-[var(--color-accent-on-mat)]"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => stepRope(1)}
+                aria-label="Next projects on rope"
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-on-mat)]/30 bg-[var(--color-mat-deep)]/70 text-[var(--color-on-mat)] hover:border-[var(--color-accent-on-mat)]"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Rope progress track */}
+        <div className="mb-3 h-1 w-full overflow-hidden rounded-full bg-[var(--color-on-mat)]/15">
+          <div
+            className="h-full rounded-full bg-[var(--color-accent-on-mat)] transition-[width] duration-75"
+            style={{ width: `${Math.max(6, Math.round(scrollProgress * 100))}%` }}
+          />
+        </div>
+
+        {/* Full-bleed horizontal rope viewport */}
+        <div
+          ref={viewportRef}
+          className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-x-clip px-6 sm:px-10"
+        >
+          <div className="pointer-events-none absolute top-0 left-3 z-30">
+            <WashiTape className="!relative !h-4 !w-12 opacity-85" rotation={-18} />
+          </div>
+          <div className="pointer-events-none absolute top-0 right-3 z-30">
+            <WashiTape className="!relative !h-4 !w-12 opacity-85" rotation={16} />
+          </div>
+
+          <div
+            ref={trackRef}
+            className="relative flex w-max items-start gap-6 pb-8 pt-2 sm:gap-8"
+          >
+            <HorizontalRopeSvg />
+            {filteredProjects.map((project, i) => (
+              <HangingProjectCard
+                key={project.id}
+                project={project}
+                index={i}
+                onSelect={setSelected}
+              />
+            ))}
+          </div>
+        </div>
       </div>
 
       <Button
@@ -331,7 +532,7 @@ export function ProjectsSection() {
           track("stickers_reset");
           resetAllStickerPositions();
         }}
-        className="relative z-30 mt-5 hidden font-hand xl:inline-flex"
+        className="relative z-30 mt-2 hidden font-hand xl:inline-flex"
       >
         Reset stickers
       </Button>
@@ -345,6 +546,7 @@ export function ProjectsSection() {
           onClick={() => setSelected(null)}
         >
           <div
+            data-lenis-prevent
             className="relative max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-[var(--radius-lg)] border-4 border-[var(--color-sticker-outline)] bg-[var(--color-paper)] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
             onClick={(e) => e.stopPropagation()}
           >

@@ -129,18 +129,19 @@
 }
 
 [data-theme="obsidian"] {
-  --color-mat: oklch(19% 0.015 285);
-  --color-mat-deep: oklch(13% 0.015 285);
-  --color-grid-minor: oklch(55% 0.04 285 / 0.16);
-  --color-grid-major: oklch(76% 0.14 315 / 0.22);
+  --color-mat: oklch(18.5% 0.018 282);
+  --color-mat-deep: oklch(12% 0.016 285);
+  --color-grid-minor: oklch(58% 0.045 285 / 0.16);
+  --color-grid-major: oklch(76% 0.14 315 / 0.24);
   --color-mat-guide: oklch(78% 0.15 310);
   --color-scratch: oklch(84% 0.14 75 / 0.65);
-  --color-on-mat: oklch(93% 0.01 285);
+  --color-on-mat: oklch(93% 0.012 285);
+  --color-heading-on-mat: oklch(98% 0.008 90);
   --color-accent-on-mat: oklch(80% 0.17 72);
-  --color-accent: oklch(62% 0.22 25);
-  --color-accent-hover: oklch(55% 0.22 25);
+  --color-accent: oklch(63% 0.22 28);
+  --color-accent-hover: oklch(56% 0.22 28);
   --color-accent-secondary: oklch(64% 0.18 295);
   --color-accent-secondary-soft: oklch(93% 0.04 295);
   --color-focus: oklch(76% 0.16 72);
-  --color-shadow: oklch(8% 0.02 285 / 0.42);
+  --color-shadow: oklch(7% 0.02 285 / 0.45);
 }

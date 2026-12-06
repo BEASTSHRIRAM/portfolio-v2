@@ -759,4 +759,5 @@ export const navSections = [
   { id: "experience", label: "Experience" },
   { id: "certifications", label: "Certs" },
   { id: "projects", label: "Projects" },
+  { id: "blogs", label: "Blogs" },
 ];
