@@ -235,7 +235,7 @@ function HeroTourBanner({
             </p>
           </div>
           <p className="mt-0.5 text-[11px] leading-snug text-[var(--color-on-mat)]/80 sm:text-xs">
-            Sit back—auto-scrolls through my awards, Zysk AI internship, AgentScope OSS PR, and all 16 builds on the rope.
+            Sit back—auto-scrolls so you can understand who Sriram Kulkarni is.
           </p>
         </div>
       </div>
