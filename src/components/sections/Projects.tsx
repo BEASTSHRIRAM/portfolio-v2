@@ -356,6 +356,7 @@ export function ProjectsSection() {
   const [category, setCategory] = useState<"all" | ProjectCategory>("all");
   const [selected, setSelected] = useState<Project | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const runwayRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -365,19 +366,34 @@ export function ProjectsSection() {
     category === "all" ? projects : projects.filter((p) => p.category === category);
 
   useLayoutEffect(() => {
+    const runway = runwayRef.current;
     const stage = stageRef.current;
     const viewport = viewportRef.current;
     const track = trackRef.current;
-    if (!stage || !viewport || !track) return;
+    if (!runway || !stage || !viewport || !track) return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      runway.style.height = "";
+      return;
+    }
+
+    const getTravel = () =>
+      Math.max(0, track.scrollWidth - viewport.clientWidth + 32);
+
+    const syncDimensions = () => {
+      const travel = getTravel();
+      if (travel <= 8) {
+        runway.style.height = "";
+        return;
+      }
+      runway.style.height = `${Math.ceil(stage.offsetHeight + travel)}px`;
+    };
+
+    syncDimensions();
 
     const ctx = gsap.context(() => {
       gsap.set(track, { x: 0 });
-
-      const getTravel = () =>
-        Math.max(0, track.scrollWidth - viewport.clientWidth + 32);
 
       if (getTravel() <= 8) return;
 
@@ -386,12 +402,11 @@ export function ProjectsSection() {
         ease: "none",
         scrollTrigger: {
           id: "projects-rope-scroll",
-          trigger: stage,
-          pin: true,
+          trigger: runway,
+          pin: false,
           scrub: 0.85,
-          anticipatePin: 1,
           start: "top 68px",
-          end: () => `+=${Math.max(getTravel(), 360)}`,
+          end: () => `+=${Math.max(1, getTravel())}`,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             setScrollProgress(self.progress);
@@ -409,13 +424,26 @@ export function ProjectsSection() {
           },
         },
       });
-    }, stageRef);
+    }, runwayRef);
 
-    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 80);
+    const ro = new ResizeObserver(() => {
+      syncDimensions();
+      ScrollTrigger.refresh();
+    });
+    ro.observe(stage);
+    ro.observe(track);
+    ro.observe(viewport);
+
+    const refreshTimer = window.setTimeout(() => {
+      syncDimensions();
+      ScrollTrigger.refresh();
+    }, 120);
 
     return () => {
       window.clearTimeout(refreshTimer);
+      ro.disconnect();
       ctx.revert();
+      runway.style.height = "";
     };
   }, [filteredProjects.length, category]);
 
@@ -459,7 +487,11 @@ export function ProjectsSection() {
     <section id="projects" aria-labelledby="projects-heading" className="relative">
       <CutoutStickers stickers={projectStickers} />
 
-      <div ref={stageRef} className="relative py-2">
+      <div
+        ref={runwayRef}
+        className="relative"
+      >
+        <div ref={stageRef} className="sticky top-[68px] py-2">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
           <div>
             <SectionHeading
@@ -525,6 +557,18 @@ export function ProjectsSection() {
               >
                 <ChevronRight size={14} />
               </button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  track("stickers_reset");
+                  resetAllStickerPositions();
+                }}
+                className="ml-1 hidden h-7 px-2.5 font-hand text-[11px] xl:inline-flex"
+              >
+                Reset stickers
+              </Button>
             </div>
           </div>
         </div>
@@ -564,20 +608,8 @@ export function ProjectsSection() {
             ))}
           </div>
         </div>
+        </div>
       </div>
-
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          track("stickers_reset");
-          resetAllStickerPositions();
-        }}
-        className="relative z-30 mt-2 hidden font-hand xl:inline-flex"
-      >
-        Reset stickers
-      </Button>
 
       {selected && (
         <div
