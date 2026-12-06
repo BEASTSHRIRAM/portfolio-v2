@@ -184,11 +184,13 @@ function OrgAvatar({
 
 function OssContributionsDrawer({
   contributions,
+  expanded,
+  onToggle,
 }: {
   contributions: OssContribution[];
+  expanded: boolean;
+  onToggle: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
-
   if (contributions.length === 0) return null;
 
   return (
@@ -196,7 +198,7 @@ function OssContributionsDrawer({
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
-          onClick={() => setExpanded((v) => !v)}
+          onClick={onToggle}
           aria-expanded={expanded}
           className="text-xs font-medium text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
         >
@@ -219,7 +221,7 @@ function OssContributionsDrawer({
 
           <button
             type="button"
-            onClick={() => setExpanded((v) => !v)}
+            onClick={onToggle}
             aria-expanded={expanded}
             aria-label={expanded ? "Collapse OSS contributions" : "Expand OSS contributions"}
             className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--color-ink-subtle)]/30 bg-[var(--color-paper-muted)]/60 text-[var(--color-ink-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
@@ -301,6 +303,7 @@ export function GitHubGraph({
   const [loading, setLoading] = useState(!initialDays?.length);
   const [error, setError] = useState<string | null>(null);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+  const [ossExpanded, setOssExpanded] = useState(false);
 
   const resolvedMonths = isMobileLayout ? MOBILE_GRAPH.months : months;
   const resolvedCellSize = isMobileLayout ? MOBILE_GRAPH.cellSize : cellSize;
@@ -422,7 +425,9 @@ export function GitHubGraph({
         <>
           {showMonthLabels && (
             <div className="flex gap-1">
-              {resolvedShowWeekdayLabels && <div className="shrink-0" style={{ width: labelWidth }} />}
+              {resolvedShowWeekdayLabels && !ossExpanded && (
+                <div className="shrink-0" style={{ width: labelWidth }} />
+              )}
               <div
                 className="relative mb-1.5 h-3.5 text-[10px] leading-none text-[var(--color-ink-subtle)]"
                 style={{ width: gridWidth }}
@@ -445,7 +450,7 @@ export function GitHubGraph({
             className="relative flex w-full gap-1 overflow-x-visible"
             onMouseLeave={() => setTooltip(null)}
           >
-            {resolvedShowWeekdayLabels && (
+            {resolvedShowWeekdayLabels && !ossExpanded && (
               <div
                 className="flex shrink-0 flex-col justify-between py-0.5 text-[9px] leading-none text-[var(--color-ink-subtle)]"
                 style={{ width: labelWidth, height: gridHeight }}
@@ -459,30 +464,57 @@ export function GitHubGraph({
             )}
 
             <div className="inline-flex shrink-0" style={{ gap: resolvedCellGap }}>
-              {weeks.map((week, wi) => (
-                <div key={wi} className="flex flex-col" style={{ gap: resolvedCellGap }}>
-                  {week.map((day, di) =>
-                    day ? (
+              {ossExpanded
+                ? weeks.map((week, wi) => {
+                    const weekTotal = week.reduce((acc, d) => acc + (d?.count ?? 0), 0);
+                    const weekLevel =
+                      weekTotal === 0
+                        ? 0
+                        : weekTotal <= 3
+                          ? 1
+                          : weekTotal <= 8
+                            ? 2
+                            : weekTotal <= 16
+                              ? 3
+                              : 4;
+                    const firstDate = week.find((d) => d !== null)?.date;
+                    return (
                       <div
-                        key={day.date}
-                        className="rounded-[2px] hover:ring-1 hover:ring-[var(--color-ink)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+                        key={`wsum-${wi}`}
+                        className="rounded-[2px]"
                         style={{
                           ...cellStyle,
-                          backgroundColor: colors[Math.min(day.level, 4)],
+                          backgroundColor: colors[weekLevel],
                         }}
-                        role="img"
-                        aria-label={formatTooltip(day.date, day.count)}
-                        onMouseEnter={(event) => handleCellMouseEnter(event, day.date, day.count)}
-                        onFocus={(event) => handleCellFocus(event, day.date, day.count)}
-                        onBlur={() => setTooltip(null)}
-                        tabIndex={0}
+                        title={firstDate ? `Week of ${formatContributionDate(firstDate)}: ${weekTotal} contributions` : undefined}
+                        aria-hidden="true"
                       />
-                    ) : (
-                      <div key={`e-${wi}-${di}`} style={cellStyle} aria-hidden="true" />
-                    ),
-                  )}
-                </div>
-              ))}
+                    );
+                  })
+                : weeks.map((week, wi) => (
+                    <div key={wi} className="flex flex-col" style={{ gap: resolvedCellGap }}>
+                      {week.map((day, di) =>
+                        day ? (
+                          <div
+                            key={day.date}
+                            className="rounded-[2px] hover:ring-1 hover:ring-[var(--color-ink)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+                            style={{
+                              ...cellStyle,
+                              backgroundColor: colors[Math.min(day.level, 4)],
+                            }}
+                            role="img"
+                            aria-label={formatTooltip(day.date, day.count)}
+                            onMouseEnter={(event) => handleCellMouseEnter(event, day.date, day.count)}
+                            onFocus={(event) => handleCellFocus(event, day.date, day.count)}
+                            onBlur={() => setTooltip(null)}
+                            tabIndex={0}
+                          />
+                        ) : (
+                          <div key={`e-${wi}-${di}`} style={cellStyle} aria-hidden="true" />
+                        ),
+                      )}
+                    </div>
+                  ))}
             </div>
 
             {tooltip && (
@@ -496,7 +528,7 @@ export function GitHubGraph({
             )}
           </div>
 
-          {showLegend && (
+          {showLegend && !ossExpanded && (
             <div className="mt-1.5 flex items-center justify-end gap-1.5 text-[10px] text-[var(--color-ink-subtle)]">
               <span>Less</span>
               {colors.map((c, i) => (
@@ -513,7 +545,11 @@ export function GitHubGraph({
         </>
       )}
 
-      <OssContributionsDrawer contributions={initialOssContributions} />
+      <OssContributionsDrawer
+        contributions={initialOssContributions}
+        expanded={ossExpanded}
+        onToggle={() => setOssExpanded((v) => !v)}
+      />
     </div>
   );
 }

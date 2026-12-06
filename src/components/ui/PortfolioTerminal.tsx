@@ -98,7 +98,7 @@ export function PortfolioTerminal({ open, onClose }: PortfolioTerminalProps) {
       case "about":
         append(
           "output",
-          `${siteConfig.name} — ${siteConfig.tagline}\n${siteConfig.description}\nEducation: B.E. Information Science @ JSSATEB (8.2 GPA, 2023-2027)`,
+          `${siteConfig.name} — ${siteConfig.tagline}\n${siteConfig.description}\nEducation: B.E. Information Science @ JSSATEB (2023-2027)`,
         );
         break;
       case "skills":

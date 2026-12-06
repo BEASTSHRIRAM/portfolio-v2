@@ -240,7 +240,7 @@ export function TimelineSection() {
     >
       <CutoutStickers stickers={experienceStickers} />
       <TapedCard rotation={0} className="relative z-10">
-        <SectionHeading id="experience-heading" title="Experience, OSS" accent="& education" />
+        <SectionHeading id="experience-heading" title="Experience" accent="& education" />
         <div className="space-y-5" data-gsap-stagger-group>
           {experiences.map((exp) => (
             <ExperienceCompany key={exp.id} exp={exp} />

@@ -28,7 +28,7 @@ const TOUR_STEPS: TourStep[] = [
     badge: "01 · Who I Am",
     title: "Sriram Kulkarni — AI & Full-Stack Engineer",
     summary:
-      "AI Engineer Intern @ Zysk Technologies, Open Source Contributor to AgentScope Java (PR #1274 merged), and B.E. Information Science (8.2 GPA) in Bengaluru.",
+      "AI Engineer Intern @ Zysk Technologies building GenAI & multi-agent systems in Bengaluru—fueled by coffee, gym PRs, and gaming.",
     durationMs: 3600,
   },
   {
