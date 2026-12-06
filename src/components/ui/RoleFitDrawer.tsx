@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Copy, ExternalLink, Search, Sparkles, Target, X } from "lucide-react";
+import { Briefcase, Check, CheckCircle2, Copy, ExternalLink, Search, X } from "lucide-react";
 import {
   achievements,
   certifications,
@@ -142,8 +142,8 @@ export function RoleFitDrawer({ open, onClose }: RoleFitDrawerProps) {
       >
         <div className="flex items-start justify-between gap-3 border-b border-[var(--color-ink-subtle)]/15 px-5 py-4">
           <div>
-            <span className="inline-flex items-center gap-1 font-hand text-xs font-semibold text-[var(--color-accent)]">
-              <Target size={13} aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 font-hand text-xs font-semibold text-[var(--color-accent)]">
+              <Briefcase size={13} aria-hidden="true" />
               Recruiter &amp; Hiring Manager Shortcut
             </span>
             <h3 className="text-lg font-bold text-[var(--color-ink)]">Role-Fit Evidence Scanner</h3>
@@ -199,8 +199,8 @@ export function RoleFitDrawer({ open, onClose }: RoleFitDrawerProps) {
           {/* Executive Pitch */}
           <div className="rounded-[var(--radius-md)] border border-[var(--color-accent)]/30 bg-[var(--color-paper-muted)] p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--color-ink)]">
-                <Sparkles size={13} className="text-[var(--color-accent)]" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-ink)]">
+                <CheckCircle2 size={13} className="text-[var(--color-accent)]" />
                 Why Sriram Fits
               </span>
               <button

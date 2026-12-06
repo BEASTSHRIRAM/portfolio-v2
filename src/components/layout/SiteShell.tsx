@@ -63,6 +63,7 @@ export function SiteShell({ initialContributions, blogs }: SiteShellProps) {
                 onOpenTerminal={() => setTerminalOpen(true)}
                 onStartTour={startTour}
                 onOpenPalette={() => setPaletteOpen(true)}
+                onOpenRoleFit={() => setRoleFitOpen(true)}
               />
               <main className="flex flex-col gap-[var(--space-2xl)] lg:gap-[var(--space-3xl)] [&>#hackathons]:-mt-2 lg:[&>#hackathons]:-mt-6">
                 <ProfileSection

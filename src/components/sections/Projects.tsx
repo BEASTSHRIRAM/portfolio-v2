@@ -10,7 +10,6 @@ import {
   ChevronRight,
   ExternalLink,
   Layers,
-  Sparkles,
   X,
 } from "lucide-react";
 import { AiFillGithub, AiFillYoutube, getStackIcon } from "@/lib/icons";
@@ -293,8 +292,8 @@ function HangingProjectCard({
           </div>
 
           {project.highlight && (
-            <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-accent)]">
-              <Sparkles size={10} aria-hidden="true" />
+            <p className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-accent)]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
               {project.highlight}
             </p>
           )}

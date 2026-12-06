@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   BookOpen,
+  Briefcase,
   Compass,
   FileText,
   Layers,
   Palette,
   Search,
-  Target,
   Terminal,
   X,
 } from "lucide-react";
@@ -45,6 +46,7 @@ export function CommandPalette({
 }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
   const { scrollTo, stop, start } = useSmoothScroll();
 
   useEffect(() => {
@@ -80,7 +82,7 @@ export function CommandPalette({
         group: "Quick Actions",
         label: "Open Hiring Manager Role-Fit Scanner",
         subtitle: "Match Sriram's projects, OSS PRs & certs against role skills",
-        icon: <Target size={14} className="text-[var(--color-accent)]" />,
+        icon: <Briefcase size={14} className="text-[var(--color-accent)]" />,
         run: () => {
           onClose();
           onOpenRoleFit();
@@ -154,12 +156,12 @@ export function CommandPalette({
       icon: <BookOpen size={14} className="text-[var(--color-accent)]" />,
       run: () => {
         onClose();
-        scrollTo("#blogs");
+        router.push(`/blogs/${b.slug}`);
       },
     }));
 
     return [...actions, ...sections, ...blogItems, ...projectItems];
-  }, [blogs, onClose, onOpenRoleFit, onOpenTerminal, onStartTour, scrollTo]);
+  }, [blogs, onClose, onOpenRoleFit, onOpenTerminal, onStartTour, router, scrollTo]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

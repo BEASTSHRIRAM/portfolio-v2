@@ -71,3 +71,7 @@ export function getAllBlogs(): BlogPost[] {
 
   return posts.sort((a, b) => b.date.localeCompare(a.date));
 }
+
+export function getBlogBySlug(slug: string): BlogPost | null {
+  return getAllBlogs().find((post) => post.slug === slug) ?? null;
+}

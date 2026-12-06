@@ -8,7 +8,6 @@ import {
   Compass,
   Pause,
   Play,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useSmoothScroll } from "@/components/motion/GsapChoreography";
@@ -260,8 +259,8 @@ export function QuickTour({ active, onClose }: QuickTourProps) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-accent)]/25 px-2 py-0.5 font-hand text-xs font-semibold text-[var(--color-accent-on-mat)]">
-              <Sparkles size={11} aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent)]/25 px-2.5 py-0.5 font-hand text-xs font-semibold text-[var(--color-accent-on-mat)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent-on-mat)]" aria-hidden="true" />
               {currentStep.badge}
             </span>
             <span className="truncate text-xs font-semibold text-white">
