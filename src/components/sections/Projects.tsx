@@ -206,7 +206,7 @@ function HorizontalRopeSvg({ cardCount }: { cardCount: number }) {
 
   return (
     <div
-      className="pointer-events-none absolute -top-1 right-0 left-0 z-10 h-10 overflow-visible"
+      className="pointer-events-none absolute top-[16px] right-0 left-0 z-10 h-10 overflow-visible"
       aria-hidden="true"
     >
       <svg
@@ -291,14 +291,14 @@ function HangingProjectCard({
   return (
     <div
       data-rope-card
-      className="relative flex w-[17.5rem] shrink-0 flex-col items-center pt-[4.1rem] sm:w-[20.5rem]"
+      className="relative flex w-[17.5rem] shrink-0 flex-col items-center pt-[22px] sm:w-[20.5rem]"
       style={{
         transform: `rotate(${rotation}deg)`,
         transformOrigin: "top center",
       }}
     >
-      {/* Clothespin straddling the overhead rope and gripping the card */}
-      <div className="pointer-events-none absolute top-0 left-1/2 z-30 -translate-x-1/2">
+      {/* Clothespin straddling the overhead rope (28px from track top) and gripping the card top */}
+      <div className="pointer-events-none absolute -top-[27px] left-1/2 z-30 -translate-x-1/2">
         <Clothespin />
       </div>
 
@@ -595,7 +595,7 @@ export function ProjectsSection() {
 
           <div
             ref={trackRef}
-            className="relative flex w-max items-start gap-6 pb-8 pt-2 sm:gap-8"
+            className="relative flex w-max items-start gap-6 pb-8 pt-[28px] sm:gap-8"
           >
             <HorizontalRopeSvg cardCount={filteredProjects.length} />
             {filteredProjects.map((project, i) => (
