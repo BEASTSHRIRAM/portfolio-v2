@@ -1,13 +1,13 @@
 "use client";
 
-import { Cpu, Sparkles, Star, Terminal } from "lucide-react";
+import { Code2, Cpu, GitBranch, Terminal } from "lucide-react";
 import { DraggableSticker } from "@/components/decor/DraggableSticker";
 import { useDraggableEnabled } from "@/components/decor/useDraggable";
 
 const items = [
-  { id: "star", Icon: Star, top: "24%", right: "2%", rotate: -14 },
+  { id: "branch", Icon: GitBranch, top: "24%", right: "2%", rotate: -14 },
   { id: "cpu", Icon: Cpu, top: "54%", left: "1.5%", rotate: 11 },
-  { id: "sparkles", Icon: Sparkles, top: "74%", right: "2.5%", rotate: 9 },
+  { id: "code", Icon: Code2, top: "74%", right: "2.5%", rotate: 9 },
   { id: "term", Icon: Terminal, top: "89%", left: "2%", rotate: -10 },
 ];
 

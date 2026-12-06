@@ -19,15 +19,23 @@ import { PortfolioTerminal } from "@/components/ui/PortfolioTerminal";
 import { QuickTour } from "@/components/ui/QuickTour";
 import { RoleFitDrawer } from "@/components/ui/RoleFitDrawer";
 import { CommandPalette } from "@/components/ui/CommandPalette";
-import type { ContributionDay } from "@/lib/githubContributions";
+import type {
+  ContributionDay,
+  OssContribution,
+} from "@/lib/githubContributions";
 import type { BlogPost } from "@/lib/blogs";
 
 type SiteShellProps = {
   initialContributions?: ContributionDay[];
+  initialOssContributions?: OssContribution[];
   blogs: BlogPost[];
 };
 
-export function SiteShell({ initialContributions, blogs }: SiteShellProps) {
+export function SiteShell({
+  initialContributions,
+  initialOssContributions,
+  blogs,
+}: SiteShellProps) {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [roleFitOpen, setRoleFitOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -63,10 +71,12 @@ export function SiteShell({ initialContributions, blogs }: SiteShellProps) {
                 onOpenTerminal={() => setTerminalOpen(true)}
                 onStartTour={startTour}
                 onOpenPalette={() => setPaletteOpen(true)}
+                onOpenRoleFit={() => setRoleFitOpen(true)}
               />
               <main className="flex flex-col gap-[var(--space-2xl)] lg:gap-[var(--space-3xl)] [&>#hackathons]:-mt-2 lg:[&>#hackathons]:-mt-6">
                 <ProfileSection
                   initialContributions={initialContributions}
+                  initialOssContributions={initialOssContributions}
                   onOpenTerminal={() => setTerminalOpen(true)}
                   onStartTour={startTour}
                   onOpenRoleFit={() => setRoleFitOpen(true)}

@@ -19,7 +19,7 @@ export function WashiTape({ className, rotation = -8 }: { className?: string; ro
   return (
     <div
       className={cn(
-        "pointer-events-none absolute h-5 w-16 bg-[var(--color-marker)] opacity-70",
+        "pointer-events-none absolute h-3.5 w-11 bg-[var(--color-marker)] opacity-75 sm:h-5 sm:w-16",
         className,
       )}
       style={{ transform: `rotate(${rotation}deg)` }}

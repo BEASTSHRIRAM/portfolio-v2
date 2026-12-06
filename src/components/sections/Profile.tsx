@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Download, Play, Target, Terminal, Timer } from "lucide-react";
+import { Briefcase, Clock, Download, Play, Terminal } from "lucide-react";
 import {
   githubGraphConfig,
   heroStats,
@@ -18,7 +18,10 @@ import { GitHubGraph } from "@/components/sections/GitHubGraph";
 import { Polaroid, Stamp, StickyNote, TapedCard } from "@/components/decor/Decor";
 import { SoundToggle } from "@/components/sound/SoundToggle";
 import { LottieBadge } from "@/components/ui/LottieBadge";
-import type { ContributionDay } from "@/lib/githubContributions";
+import type {
+  ContributionDay,
+  OssContribution,
+} from "@/lib/githubContributions";
 
 function renderSegment(segment: IntroSegment, key: number) {
   switch (segment.type) {
@@ -224,15 +227,15 @@ function HeroTourBanner({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-              <Timer size={10} aria-hidden="true" />
-              Short on time?
+              <Clock size={10} aria-hidden="true" />
+              45-sec tour
             </span>
             <p className="text-xs font-semibold text-[var(--color-heading-on-mat)] sm:text-sm">
               Hiring Manager &amp; Recruiter Express Tour
             </p>
           </div>
           <p className="mt-0.5 text-[11px] leading-snug text-[var(--color-on-mat)]/80 sm:text-xs">
-            Sit back—auto-scrolls through my awards, Zysk AI internship, AgentScope OSS PR, and all 16 builds on the rope.
+            Sit back—auto-scrolls so you can understand who Sriram Kulkarni is.
           </p>
         </div>
       </div>
@@ -244,7 +247,7 @@ function HeroTourBanner({
             onClick={onOpenRoleFit}
             className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--color-on-mat)]/35 bg-[var(--color-mat-deep)]/85 px-3 py-2 text-xs font-semibold text-[var(--color-on-mat)] transition-colors hover:border-[var(--color-accent-on-mat)] hover:text-white"
           >
-            <Target size={12} className="text-[var(--color-accent-on-mat)]" aria-hidden="true" />
+            <Briefcase size={12} className="text-[var(--color-accent-on-mat)]" aria-hidden="true" />
             <span>Role Match</span>
           </button>
         )}
@@ -265,6 +268,7 @@ function HeroTourBanner({
 
 type ProfileSectionProps = {
   initialContributions?: ContributionDay[];
+  initialOssContributions?: OssContribution[];
   onOpenTerminal?: () => void;
   onStartTour?: () => void;
   onOpenRoleFit?: () => void;
@@ -272,6 +276,7 @@ type ProfileSectionProps = {
 
 export function ProfileSection({
   initialContributions,
+  initialOssContributions,
   onOpenTerminal,
   onStartTour,
   onOpenRoleFit,
@@ -297,12 +302,12 @@ export function ProfileSection({
               }
             >
               <Image
-                src="/assets/profile-pic.jpg"
+                src="/assets/sriram-pp.webp"
                 alt="Sriram Kulkarni"
                 width={140}
                 height={140}
                 sizes="(min-width: 1024px) 140px, (min-width: 640px) 80px, 64px"
-                className="h-16 w-16 object-cover sm:h-20 sm:w-20 lg:h-[8.75rem] lg:w-[8.75rem]"
+                className="h-16 w-16 object-cover object-top sm:h-20 sm:w-20 lg:h-[8.75rem] lg:w-[8.75rem]"
                 preload
               />
             </Polaroid>
@@ -358,12 +363,14 @@ export function ProfileSection({
         <div data-gsap-hero="graph" className="lg:col-start-2 lg:row-start-5">
           <TapedCard
             rotation={-0.4}
-            className="w-full max-lg:!rotate-0 lg:w-fit lg:max-w-full [&>div]:p-3"
+            className="w-full max-lg:!rotate-0 lg:w-fit lg:max-w-full"
+            bodyClassName="!p-3"
           >
             <GitHubGraph
               username={siteConfig.githubUsername}
               {...githubGraphConfig}
               initialDays={initialContributions}
+              initialOssContributions={initialOssContributions}
               className="w-full min-w-0"
             />
           </TapedCard>

@@ -10,7 +10,6 @@ import {
   ChevronRight,
   ExternalLink,
   Layers,
-  Sparkles,
   X,
 } from "lucide-react";
 import { AiFillGithub, AiFillYoutube, getStackIcon } from "@/lib/icons";
@@ -194,16 +193,26 @@ function ProjectLinks({
   );
 }
 
-function HorizontalRopeSvg() {
+function HorizontalRopeSvg({ cardCount }: { cardCount: number }) {
+  const loops = Math.max(12, cardCount * 3);
+  const step = 1000 / loops;
+  const wireParts = ["M 0 12"];
+  for (let i = 0; i < loops; i++) {
+    const midX = (i + 0.5) * step;
+    const endX = (i + 1) * step;
+    wireParts.push(`Q ${midX.toFixed(2)} 26 ${endX.toFixed(2)} 12`);
+  }
+  const fairyWirePath = wireParts.join(" ");
+
   return (
     <div
-      className="pointer-events-none absolute -top-1 right-0 left-0 z-10 h-6"
+      className="pointer-events-none absolute top-[16px] right-0 left-0 z-10 h-10 overflow-visible"
       aria-hidden="true"
     >
       <svg
-        className="h-full w-full"
+        className="h-7 w-full"
         preserveAspectRatio="none"
-        viewBox="0 0 1000 24"
+        viewBox="0 0 1000 28"
       >
         <line
           x1="0"
@@ -230,7 +239,40 @@ function HorizontalRopeSvg() {
           strokeWidth="1.2"
           strokeDasharray="6 8"
         />
+        <path
+          d={fairyWirePath}
+          fill="none"
+          stroke="oklch(58% 0.1 55 / 0.85)"
+          strokeWidth="1.25"
+        />
       </svg>
+
+      {/* Warm glowing fairy bulbs locked to each scallop midpoint */}
+      <div className="pointer-events-none absolute inset-0 overflow-visible">
+        {Array.from({ length: loops }, (_, idx) => (
+          <div
+            key={idx}
+            className="fairy-bulb-glow absolute -translate-x-1/2"
+            style={{
+              left: `${((idx + 0.5) / loops) * 100}%`,
+              top: "17px",
+              animationDelay: `${((idx % 7) * 0.31).toFixed(2)}s`,
+            }}
+          >
+            <span
+              className="pointer-events-none absolute top-1 left-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(254, 240, 138, 0.56) 0%, rgba(251, 146, 60, 0.2) 45%, transparent 72%)",
+              }}
+            />
+            <span className="relative flex flex-col items-center">
+              <span className="h-1 w-1 rounded-t-[1px] bg-amber-900/90" />
+              <span className="h-2 w-1.5 rounded-full bg-[#fff8dc] shadow-[0_0_7px_2px_rgba(253,224,71,0.9),0_0_14px_5px_rgba(245,158,11,0.45)]" />
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -249,14 +291,14 @@ function HangingProjectCard({
   return (
     <div
       data-rope-card
-      className="relative flex w-[17.5rem] shrink-0 flex-col items-center pt-[4.1rem] sm:w-[20.5rem]"
+      className="relative flex w-[17.5rem] shrink-0 flex-col items-center pt-[22px] sm:w-[20.5rem]"
       style={{
         transform: `rotate(${rotation}deg)`,
         transformOrigin: "top center",
       }}
     >
-      {/* Clothespin straddling the overhead rope and gripping the card */}
-      <div className="pointer-events-none absolute top-0 left-1/2 z-30 -translate-x-1/2">
+      {/* Clothespin straddling the overhead rope (28px from track top) and gripping the card top */}
+      <div className="pointer-events-none absolute -top-[27px] left-1/2 z-30 -translate-x-1/2">
         <Clothespin />
       </div>
 
@@ -293,8 +335,8 @@ function HangingProjectCard({
           </div>
 
           {project.highlight && (
-            <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-accent)]">
-              <Sparkles size={10} aria-hidden="true" />
+            <p className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-accent)]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
               {project.highlight}
             </p>
           )}
@@ -314,6 +356,7 @@ export function ProjectsSection() {
   const [category, setCategory] = useState<"all" | ProjectCategory>("all");
   const [selected, setSelected] = useState<Project | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const runwayRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -323,19 +366,34 @@ export function ProjectsSection() {
     category === "all" ? projects : projects.filter((p) => p.category === category);
 
   useLayoutEffect(() => {
+    const runway = runwayRef.current;
     const stage = stageRef.current;
     const viewport = viewportRef.current;
     const track = trackRef.current;
-    if (!stage || !viewport || !track) return;
+    if (!runway || !stage || !viewport || !track) return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      runway.style.height = "";
+      return;
+    }
+
+    const getTravel = () =>
+      Math.max(0, track.scrollWidth - viewport.clientWidth + 32);
+
+    const syncDimensions = () => {
+      const travel = getTravel();
+      if (travel <= 8) {
+        runway.style.height = "";
+        return;
+      }
+      runway.style.height = `${Math.ceil(stage.offsetHeight + travel)}px`;
+    };
+
+    syncDimensions();
 
     const ctx = gsap.context(() => {
       gsap.set(track, { x: 0 });
-
-      const getTravel = () =>
-        Math.max(0, track.scrollWidth - viewport.clientWidth + 32);
 
       if (getTravel() <= 8) return;
 
@@ -344,12 +402,11 @@ export function ProjectsSection() {
         ease: "none",
         scrollTrigger: {
           id: "projects-rope-scroll",
-          trigger: stage,
-          pin: true,
+          trigger: runway,
+          pin: false,
           scrub: 0.85,
-          anticipatePin: 1,
           start: "top 68px",
-          end: () => `+=${Math.max(getTravel(), 360)}`,
+          end: () => `+=${Math.max(1, getTravel())}`,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             setScrollProgress(self.progress);
@@ -367,13 +424,26 @@ export function ProjectsSection() {
           },
         },
       });
-    }, stageRef);
+    }, runwayRef);
 
-    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 80);
+    const ro = new ResizeObserver(() => {
+      syncDimensions();
+      ScrollTrigger.refresh();
+    });
+    ro.observe(stage);
+    ro.observe(track);
+    ro.observe(viewport);
+
+    const refreshTimer = window.setTimeout(() => {
+      syncDimensions();
+      ScrollTrigger.refresh();
+    }, 120);
 
     return () => {
       window.clearTimeout(refreshTimer);
+      ro.disconnect();
       ctx.revert();
+      runway.style.height = "";
     };
   }, [filteredProjects.length, category]);
 
@@ -417,7 +487,11 @@ export function ProjectsSection() {
     <section id="projects" aria-labelledby="projects-heading" className="relative">
       <CutoutStickers stickers={projectStickers} />
 
-      <div ref={stageRef} className="relative py-2">
+      <div
+        ref={runwayRef}
+        className="relative"
+      >
+        <div ref={stageRef} className="sticky top-[68px] py-2">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
           <div>
             <SectionHeading
@@ -483,6 +557,18 @@ export function ProjectsSection() {
               >
                 <ChevronRight size={14} />
               </button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  track("stickers_reset");
+                  resetAllStickerPositions();
+                }}
+                className="ml-1 hidden h-7 px-2.5 font-hand text-[11px] xl:inline-flex"
+              >
+                Reset stickers
+              </Button>
             </div>
           </div>
         </div>
@@ -509,9 +595,9 @@ export function ProjectsSection() {
 
           <div
             ref={trackRef}
-            className="relative flex w-max items-start gap-6 pb-8 pt-2 sm:gap-8"
+            className="relative flex w-max items-start gap-6 pb-8 pt-[28px] sm:gap-8"
           >
-            <HorizontalRopeSvg />
+            <HorizontalRopeSvg cardCount={filteredProjects.length} />
             {filteredProjects.map((project, i) => (
               <HangingProjectCard
                 key={project.id}
@@ -522,20 +608,8 @@ export function ProjectsSection() {
             ))}
           </div>
         </div>
+        </div>
       </div>
-
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          track("stickers_reset");
-          resetAllStickerPositions();
-        }}
-        className="relative z-30 mt-2 hidden font-hand xl:inline-flex"
-      >
-        Reset stickers
-      </Button>
 
       {selected && (
         <div

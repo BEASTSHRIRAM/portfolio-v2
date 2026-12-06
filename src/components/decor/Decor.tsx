@@ -82,15 +82,21 @@ export function StickyNote({ children, className, rotation = 1.5, color = "yello
 type TapedCardProps = {
   children: React.ReactNode;
   className?: string;
+  bodyClassName?: string;
   rotation?: number;
 };
 
-export function TapedCard({ children, className, rotation = -0.5 }: TapedCardProps) {
+export function TapedCard({ children, className, bodyClassName, rotation = -0.5 }: TapedCardProps) {
   return (
     <div className={cn("relative", className)} style={{ transform: `rotate(${rotation}deg)` }}>
       <WashiTape className="-top-2 left-4" rotation={-6} />
       <WashiTape className="-top-2 right-4" rotation={8} />
-      <div className="rounded-[var(--radius-lg)] border-4 border-[var(--color-sticker-outline)] bg-[var(--color-paper)] p-[var(--space-lg)] shadow-[4px_6px_0_var(--color-shadow)]">
+      <div
+        className={cn(
+          "rounded-[var(--radius-lg)] border-4 border-[var(--color-sticker-outline)] bg-[var(--color-paper)] p-[var(--space-lg)] shadow-[4px_6px_0_var(--color-shadow)]",
+          bodyClassName,
+        )}
+      >
         {children}
       </div>
     </div>

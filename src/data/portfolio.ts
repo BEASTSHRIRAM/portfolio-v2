@@ -67,9 +67,7 @@ export const introBullets: IntroBullet[] = [
   {
     id: "role",
     segments: [
-      { type: "text", value: "I am an " },
-      { type: "hand", value: "AI Engineer Intern" },
-      { type: "text", value: " at " },
+      { type: "text", value: "AI Engineer Intern at " },
       {
         type: "link",
         label: "Zysk Technologies",
@@ -77,35 +75,35 @@ export const introBullets: IntroBullet[] = [
         previewTitle: "Zysk Technologies",
         previewDescription: "Technology and product engineering company.",
       },
-      { type: "text", value: ", building practical GenAI products, multi-agent workflows, and production integrations." },
-    ],
-  },
-  {
-    id: "oss",
-    segments: [
-      { type: "text", value: "Open Source Contributor to " },
-      { type: "hand", value: "AgentScope Java" },
-      { type: "text", value: " (PR #1274 merged), " },
-      { type: "hand", value: "Level 6 Hacktoberfest" },
-      { type: "text", value: " Super Contributor, and " },
-      { type: "hand", value: "Google Student Ambassador" },
-      { type: "text", value: "." },
+      { type: "text", value: ", building practical GenAI products and multi-agent workflows." },
     ],
   },
   {
     id: "stack",
     segments: [
-      { type: "text", value: "Core engineering across " },
+      { type: "text", value: "Shipping across " },
       { type: "hand", value: "Java, Python, TypeScript, Spring Boot, FastAPI & React" },
-      { type: "text", value: " — with RAG, MCP, Qdrant, AWS, compilers, and secure software architecture." },
+      { type: "text", value: " — with RAG, MCP, AWS, and systems engineering." },
     ],
   },
   {
     id: "education",
     segments: [
-      { type: "text", value: "Pursuing a B.E. in Information Science (8.2 GPA) at " },
+      { type: "text", value: "Pursuing a B.E. in Information Science at " },
       { type: "hand", value: "JSS Academy of Technical Education" },
-      { type: "text", value: " in Bengaluru (2023 – 2027)." },
+      { type: "text", value: ", Bengaluru." },
+    ],
+  },
+  {
+    id: "vibe",
+    segments: [
+      { type: "text", value: "Running on " },
+      { type: "hand", value: "questionable amounts of coffee" },
+      { type: "text", value: ", chasing " },
+      { type: "hand", value: "heavy gym PRs" },
+      { type: "text", value: ", and locking into " },
+      { type: "hand", value: "late-night gaming" },
+      { type: "text", value: " whenever the code finally compiles." },
     ],
   },
 ];
@@ -233,25 +231,8 @@ export const experiences: Experience[] = [
     ],
   },
   {
-    id: "agentscope",
-    organisation: "AgentScope Java Framework",
-    badgeKey: "agentscope",
-    link: "https://github.com/agentscope-ai/agentscope-java",
-    positions: [
-      {
-        title: "Open Source Contributor · Remote (PR #1274 Merged)",
-        duration: "January 2026 - Present",
-        content: [
-          { text: "Contributed to AgentScope Java, an agent orchestration framework for building multi-agent systems and LLM integrations." },
-          { text: "Implemented strict mode configuration propagation across tool registration paths (annotation-based, schema-based, and AgentTool implementations) for consistent API contract validation." },
-          { text: "Added backward-compatible strict mode accessor in AgentTool, resolved tool schema preservation issues in SchemaOnlyTool wrapper, and added regression test coverage." },
-        ],
-      },
-    ],
-  },
-  {
     id: "community",
-    organisation: "Developer Communities & Open Source",
+    organisation: "Google Developer Communities",
     badgeKey: "gsa",
     positions: [
       {
@@ -259,13 +240,6 @@ export const experiences: Experience[] = [
         duration: "2024 - Present",
         content: [
           { text: "Conducted hands-on coding workshops for juniors and promoted developer community initiatives on campus." },
-        ],
-      },
-      {
-        title: "Hacktoberfest Level 6 Super Contributor",
-        duration: "October 2025",
-        content: [
-          { text: "Recognized as a Level 6 (Super Contributor) in Open Source, contributing across repositories including ServiceNow and TheAlgorithms." },
         ],
       },
     ],

@@ -89,7 +89,7 @@ const personJsonLd = {
     "https://linkedin.com/in/sriramkulkarni7878",
     "https://github.com/BEASTSHRIRAM",
   ],
-  image: `${siteUrl}/assets/profile-pic.jpg`,
+  image: `${siteUrl}/assets/sriram-pp.webp`,
 };
 
 export default function RootLayout({
