@@ -36,6 +36,38 @@ const ROPE_SAMPLE_STEPS = 40;
 const ROPE_SNAP_HOLD_MS = 3200;
 const ROPE_HEAL_MS = 700;
 const HACKATHON_ROPE_TARGET = "hackathon-rope";
+const FAIRY_LOOPS = 18;
+
+function ropeSvgPoint(t: number): { x: number; y: number } {
+  const x = t * 100;
+  const y =
+    (1 - t) ** 2 * ROPE_Y_ANCHOR +
+    2 * (1 - t) * t * ROPE_Y_SAG +
+    t ** 2 * ROPE_Y_ANCHOR;
+  return { x, y };
+}
+
+function buildFairyWirePath(): string {
+  const parts: string[] = [];
+  for (let i = 0; i < FAIRY_LOOPS; i++) {
+    const t0 = i / FAIRY_LOOPS;
+    const t1 = (i + 1) / FAIRY_LOOPS;
+    const p0 = ropeSvgPoint(t0);
+    const p1 = ropeSvgPoint(t1);
+    const mid = ropeSvgPoint((t0 + t1) / 2);
+    const sag = i % 2 === 0 ? 4.4 : 3.2;
+    if (i === 0) {
+      parts.push(`M ${p0.x.toFixed(2)} ${p0.y.toFixed(2)}`);
+    }
+    parts.push(
+      `Q ${mid.x.toFixed(2)} ${(mid.y + sag).toFixed(2)} ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+    );
+  }
+  return parts.join(" ");
+}
+
+const FAIRY_WIRE_PATH = buildFairyWirePath();
+const FAIRY_BULB_PERCENTS = Array.from({ length: FAIRY_LOOPS }, (_, i) => ((i + 0.5) / FAIRY_LOOPS) * 100);
 
 type RopeStatus =
   | { kind: "intact" }
@@ -311,7 +343,18 @@ type RopeWireProps = {
 function RopeVisible({ status, cutClass }: { status: RopeStatus; cutClass?: string }) {
   switch (status.kind) {
     case "intact":
-      return <RopeStrokeLayers kind="path" d={ROPE_PATH} />;
+      return (
+        <>
+          <RopeStrokeLayers kind="path" d={ROPE_PATH} />
+          <path
+            d={FAIRY_WIRE_PATH}
+            fill="none"
+            stroke="oklch(52% 0.09 55 / 0.8)"
+            strokeWidth="0.45"
+            strokeLinecap="round"
+          />
+        </>
+      );
     case "cut":
       return (
         <>
@@ -330,33 +373,73 @@ function RopeVisible({ status, cutClass }: { status: RopeStatus; cutClass?: stri
   }
 }
 
+function RopeFairyBulbs({ visible }: { visible: boolean }) {
+  if (!visible) return null;
+
+  return (
+    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+      {FAIRY_BULB_PERCENTS.map((pct, idx) => {
+        const y = wireYAtPercent(pct, WIRE_CONTAINER_H_PX) + (idx % 2 === 0 ? 4 : 2.5);
+        return (
+          <div
+            key={idx}
+            className="fairy-bulb-glow absolute -translate-x-1/2"
+            style={{
+              left: `${pct}%`,
+              top: `${y}px`,
+              animationDelay: `${(idx * 0.23).toFixed(2)}s`,
+            }}
+          >
+            {/* Warm ambient glow halo */}
+            <span
+              className="pointer-events-none absolute top-1 left-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(254, 240, 138, 0.58) 0%, rgba(251, 146, 60, 0.2) 45%, transparent 72%)",
+              }}
+            />
+            {/* Brass socket + glowing bulb */}
+            <span className="relative flex flex-col items-center">
+              <span className="h-1 w-1 rounded-t-[1px] bg-amber-900/90" />
+              <span className="h-2 w-1.5 rounded-full bg-[#fff8dc] shadow-[0_0_7px_2px_rgba(253,224,71,0.9),0_0_14px_5px_rgba(245,158,11,0.45)]" />
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function RopeWire({ pathRef, status }: RopeWireProps) {
   const cutClass = status.kind === "cut" && status.phase === "healing" ? "is-healing" : undefined;
 
   return (
-    <svg
-      className="absolute inset-0 h-full w-full"
-      viewBox="0 0 100 36"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <filter id="rope-roughness" x="-2%" y="-2%" width="104%" height="104%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="4" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.45" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </defs>
+    <>
+      <svg
+        className="absolute inset-0 h-full w-full"
+        viewBox="0 0 100 36"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <filter id="rope-roughness" x="-2%" y="-2%" width="104%" height="104%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="4" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.45" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
 
-      <path
-        ref={pathRef}
-        d={ROPE_PATH}
-        fill="none"
-        stroke="transparent"
-        strokeWidth="2"
-      />
+        <path
+          ref={pathRef}
+          d={ROPE_PATH}
+          fill="none"
+          stroke="transparent"
+          strokeWidth="2"
+        />
 
-      <RopeVisible status={status} cutClass={cutClass} />
-    </svg>
+        <RopeVisible status={status} cutClass={cutClass} />
+      </svg>
+      <RopeFairyBulbs visible={status.kind === "intact"} />
+    </>
   );
 }
 

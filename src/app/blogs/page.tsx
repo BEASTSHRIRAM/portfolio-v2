@@ -52,7 +52,12 @@ export default function BlogsIndexPage() {
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                 {posts.map((post, idx) => (
-                  <TapedCard key={post.slug} rotation={idx === 1 ? 0.5 : -0.5} className="h-full [&>div]:flex [&>div]:h-full [&>div]:flex-col [&>div]:justify-between [&>div]:p-0 [&>div]:overflow-hidden">
+                  <TapedCard
+                    key={post.slug}
+                    rotation={idx === 1 ? 0.5 : -0.5}
+                    className="h-full"
+                    bodyClassName="flex h-full flex-col justify-between overflow-hidden !p-0"
+                  >
                     <div>
                       <Link
                         href={`/blogs/${post.slug}`}

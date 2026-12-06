@@ -358,7 +358,8 @@ export function ProfileSection({
         <div data-gsap-hero="graph" className="lg:col-start-2 lg:row-start-5">
           <TapedCard
             rotation={-0.4}
-            className="w-full max-lg:!rotate-0 lg:w-fit lg:max-w-full [&>div]:p-3"
+            className="w-full max-lg:!rotate-0 lg:w-fit lg:max-w-full"
+            bodyClassName="!p-3"
           >
             <GitHubGraph
               username={siteConfig.githubUsername}

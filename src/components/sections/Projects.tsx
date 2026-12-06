@@ -193,16 +193,26 @@ function ProjectLinks({
   );
 }
 
-function HorizontalRopeSvg() {
+function HorizontalRopeSvg({ cardCount }: { cardCount: number }) {
+  const loops = Math.max(12, cardCount * 3);
+  const step = 1000 / loops;
+  const wireParts = ["M 0 12"];
+  for (let i = 0; i < loops; i++) {
+    const midX = (i + 0.5) * step;
+    const endX = (i + 1) * step;
+    wireParts.push(`Q ${midX.toFixed(2)} 26 ${endX.toFixed(2)} 12`);
+  }
+  const fairyWirePath = wireParts.join(" ");
+
   return (
     <div
-      className="pointer-events-none absolute -top-1 right-0 left-0 z-10 h-6"
+      className="pointer-events-none absolute -top-1 right-0 left-0 z-10 h-10 overflow-visible"
       aria-hidden="true"
     >
       <svg
-        className="h-full w-full"
+        className="h-7 w-full"
         preserveAspectRatio="none"
-        viewBox="0 0 1000 24"
+        viewBox="0 0 1000 28"
       >
         <line
           x1="0"
@@ -229,7 +239,40 @@ function HorizontalRopeSvg() {
           strokeWidth="1.2"
           strokeDasharray="6 8"
         />
+        <path
+          d={fairyWirePath}
+          fill="none"
+          stroke="oklch(58% 0.1 55 / 0.85)"
+          strokeWidth="1.25"
+        />
       </svg>
+
+      {/* Warm glowing fairy bulbs locked to each scallop midpoint */}
+      <div className="pointer-events-none absolute inset-0 overflow-visible">
+        {Array.from({ length: loops }, (_, idx) => (
+          <div
+            key={idx}
+            className="fairy-bulb-glow absolute -translate-x-1/2"
+            style={{
+              left: `${((idx + 0.5) / loops) * 100}%`,
+              top: "17px",
+              animationDelay: `${((idx % 7) * 0.31).toFixed(2)}s`,
+            }}
+          >
+            <span
+              className="pointer-events-none absolute top-1 left-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(254, 240, 138, 0.56) 0%, rgba(251, 146, 60, 0.2) 45%, transparent 72%)",
+              }}
+            />
+            <span className="relative flex flex-col items-center">
+              <span className="h-1 w-1 rounded-t-[1px] bg-amber-900/90" />
+              <span className="h-2 w-1.5 rounded-full bg-[#fff8dc] shadow-[0_0_7px_2px_rgba(253,224,71,0.9),0_0_14px_5px_rgba(245,158,11,0.45)]" />
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -510,7 +553,7 @@ export function ProjectsSection() {
             ref={trackRef}
             className="relative flex w-max items-start gap-6 pb-8 pt-2 sm:gap-8"
           >
-            <HorizontalRopeSvg />
+            <HorizontalRopeSvg cardCount={filteredProjects.length} />
             {filteredProjects.map((project, i) => (
               <HangingProjectCard
                 key={project.id}

@@ -91,7 +91,7 @@ export default async function BlogDetailPage({
                 <ShareArticleButton slug={post.slug} title={post.title} />
               </div>
 
-              <TapedCard rotation={0} className="[&>div]:p-5 sm:[&>div]:p-8">
+              <TapedCard rotation={0} bodyClassName="!p-5 sm:!p-8">
                 <div className="mb-5 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-ink-subtle)]/20">
                   <BlogCoverSvg slug={post.slug} />
                 </div>

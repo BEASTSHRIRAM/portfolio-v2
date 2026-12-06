@@ -614,3 +614,26 @@ body {
   box-shadow: 0 0 0 2px var(--color-accent-on-mat), 0 0 36px oklch(75% 0.16 70 / 0.25);
   transition: box-shadow 350ms var(--ease-out);
 }
+
+/* Warm fairy light bulbs along clothesline ropes */
+@keyframes fairy-twinkle {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.fairy-bulb-glow {
+  animation: fairy-twinkle 3.2s var(--ease-in-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fairy-bulb-glow {
+    animation: none;
+  }
+}
