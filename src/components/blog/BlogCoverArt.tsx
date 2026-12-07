@@ -1,4 +1,14 @@
 export function BlogCoverSvg({ slug }: { slug: string }) {
+  if (slug.includes("antigravity")) {
+    return (
+      <img
+        src="/assets/blogs/google-antigravity-remote-agents.webp"
+        alt=""
+        aria-hidden="true"
+        className="h-full w-full object-cover"
+      />
+    );
+  }
   if (slug.includes("ag-ui")) {
     return (
       <svg viewBox="0 0 320 110" className="h-full w-full" aria-hidden="true">
