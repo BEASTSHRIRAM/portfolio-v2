@@ -5,8 +5,8 @@ export const siteConfig = {
   title: "Sriram Kulkarni | AI & Full-Stack Engineer",
   description:
     "AI Engineer Intern at Zysk Technologies & Open Source Contributor (AgentScope Java). Building GenAI systems, multi-agent workflows, compilers, and scalable full-stack software.",
-  // Set NEXT_PUBLIC_SITE_URL before deployment to override this local fallback.
-  url: "http://localhost:3000",
+  // Production URL. NEXT_PUBLIC_SITE_URL can override this when set.
+  url: "https://www.sriramkulkarni.site",
   githubUsername: "BEASTSHRIRAM",
   role: "AI Engineer Intern",
   tagline: "AI Engineer Intern @ Zysk Technologies · Bengaluru, India",
