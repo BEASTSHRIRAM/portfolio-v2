@@ -19,8 +19,7 @@ export function BlogCoverSvg({ slug }: { slug: string }) {
     />
   );
   }
-  if (slug.includes("ag-ui")) {
-    
+  if (slug.includes("ag-ui")) {    
     return (
       <svg viewBox="0 0 320 110" className="h-full w-full" aria-hidden="true">
         <rect width="320" height="110" fill="#0f172a" />
